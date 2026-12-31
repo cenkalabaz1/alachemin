@@ -44,10 +44,7 @@ small { font-size: 13px; }
 .rail { display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--hair); background: var(--bg); min-width: 0; }
 .brand { display: flex; align-items: center; gap: 10px; flex: none; }
 .brand-name { font-size: 15px; font-weight: 700; line-height: 1.2; }
-.mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--accent); }
-.mark svg { width: 22px; height: 22px; }
-.mark .m-bubble { fill: var(--accent-ink); }
-.mark .m-lines { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.mark { width: 28px; height: 28px; flex: none; }
 #nav { display: flex; gap: 6px; flex: none; }
 #nav button { padding: 7px 14px; border-radius: var(--r); border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 550; cursor: pointer; white-space: nowrap; }
 #nav button:hover { color: var(--text); }
