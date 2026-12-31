@@ -36,14 +36,15 @@ public sealed class HesapEk : IDisposable
     }
 
     [Fact]
-    public async Task Baska_program_dosyayi_kisa_sure_tutarsa_kayit_yine_yapilir()
+    public void Baska_program_dosyayi_kisa_sure_tutarsa_kayit_yine_yapilir()
     {
         var store = new JsonSettingsStore(Path.Combine(_dir, "settings.json"));
         store.Save(new AppSettings { GameName = "Eski" });
         var held = new FileStream(store.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        var release = Task.Run(async () => { await Task.Delay(60); held.Dispose(); });
+        var release = new Thread(() => { Thread.Sleep(60); held.Dispose(); });  // havuz doluyken geç kalmasın
+        release.Start();
         store.Save(new AppSettings { GameName = "Yeni" });
-        await release;
+        release.Join();
         Assert.Equal("Yeni", store.Load().GameName);
     }
 
