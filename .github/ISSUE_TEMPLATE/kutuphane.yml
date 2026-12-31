@@ -1,0 +1,18 @@
+name: Sözlük kütüphanesi
+description: Bir oyun için ad/terim kütüphanesi öner ya da düzelt
+labels: [kütüphane]
+body:
+  - type: input
+    id: oyun
+    attributes:
+      label: Oyun
+    validations:
+      required: true
+  - type: textarea
+    id: terimler
+    attributes:
+      label: Terimler
+      description: "Biçim için docs/KUTUPHANE-BICIMI.md. Çevrilmeyecek adlar boş hedefle. Diyalog metni koyma."
+      render: json
+    validations:
+      required: true

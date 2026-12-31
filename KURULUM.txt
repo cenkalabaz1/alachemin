@@ -1,0 +1,18 @@
+Alachemin 1.0.2
+
+1. Alachemin-Kur-1.0.2.exe dosyasını çalıştır. Yönetici izni istemez.
+2. Masaüstündeki Alachemin'i aç.
+
+Gerekenler:
+- Windows 10 2004 ya da sonrası (64 bit)
+- Microsoft Edge WebView2 Runtime (Windows 11'de hazır gelir)
+- Yazı okuma için Windows'un İngilizce dil paketi
+- Sesli okuma için Windows'un Türkçe konuşma sesi
+
+Hesap ve sunucu isteğe bağlıdır; program onlarsız tam çalışır.
+Yeni sürüm üst çubuktaki Sürüm düğmesinde görünür.
+
+Kaldırma: Windows Ayarlar > Uygulamalar. Ayarların silinmez.
+
+Kurulum dosyalarında Windows yayımcı imzası yoktur; Windows "tanınmayan yayımcı" uyarısı gösterebilir.
+İnen dosyanın bozulmadığını SHA256SUMS.txt ile denetleyebilirsin.

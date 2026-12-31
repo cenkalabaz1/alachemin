@@ -1,0 +1,23 @@
+/* Ayarlar → Gizlilik ve yasal: solda bölüm listesi, sağda metin. Metin alachem-yasal.js'ten gelir. */
+.legal-wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
+.legal-tabs { display: flex; flex-direction: column; gap: 2px; }
+.legal-tabs .sekme-grup { font-size: 13px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 12px 12px 4px; margin: 0; opacity: .8; }
+.legal-tabs .sekme-grup:first-child { padding-top: 2px; }
+.legal-tabs button { display: block; width: 100%; text-align: left; padding: 7px 12px; border: 0; border-radius: 0 9px 9px 0; background: transparent; color: var(--muted); cursor: pointer; box-shadow: none; }
+.legal-tabs button b { display: block; font-size: 13px; font-weight: 600; color: var(--text); }
+.legal-tabs button small { display: block; font-size: 13px; color: var(--muted); }
+.legal-tabs button:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.legal-tabs button[aria-selected="true"] { background: var(--sel); box-shadow: inset 3px 0 0 var(--accent); }
+.legal-text { padding: 22px 28px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); background: color-mix(in srgb, var(--text) 3%, transparent); line-height: 1.65; font-size: 13.5px; color: var(--muted); }
+.legal-text h1 { font-size: 22px; margin: 0 0 4px; color: var(--text); }
+.legal-text h2 { font-size: 15px; margin: 20px 0 6px; color: var(--text); }
+.legal-text h3 { font-size: 13.5px; margin: 14px 0 4px; color: var(--text); }
+.legal-text b { color: var(--text); }
+.legal-text ul { padding-left: 20px; }
+.legal-text .yasal-ust { font-size: 13px; opacity: .85; margin: 0 0 14px; }
+.legal-text .yasal-tablo { overflow-x: auto; margin: 10px 0; }
+.legal-text table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.legal-text th, .legal-text td { text-align: left; vertical-align: top; padding: 7px 9px; border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent); }
+.legal-text th { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+.legal-text .yasal-form { border: 1px dashed color-mix(in srgb, var(--text) 18%, transparent); border-radius: 10px; padding: 4px 18px 12px; }
+@media (max-width: 900px) { .legal-wrap { grid-template-columns: 1fr; } .legal-tabs { position: static; flex-direction: row; flex-wrap: wrap; } .legal-tabs button { width: auto; } .legal-tabs button small, .legal-tabs .sekme-grup { display: none; } }

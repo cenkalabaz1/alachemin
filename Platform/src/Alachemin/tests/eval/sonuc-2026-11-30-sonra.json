@@ -1,0 +1,221 @@
+{
+ "engine": "offline:translategemma-4b-q4:sen",
+ "results": [
+  {
+   "line": "If we don't get to the docks before sunrise,",
+   "ms": 258,
+   "output": "Eğer gün doğmadan önce limana ulaşamazsak,",
+   "sent": "If we don't get to the docks before sunrise,"
+  },
+  {
+   "line": "they're gonna sink the boat with everything on it.",
+   "ms": 462,
+   "output": "Eğer sabahın ilk ışıklarıyla birlikte limana ulaşamazsak, gemideki her şeyi batıracaklar.",
+   "sent": "If we don't get to the docks before sunrise, they're gonna sink the boat with everything on it."
+  },
+  {
+   "line": "You really think she'd do that?",
+   "ms": 330,
+   "output": "Gerçekten de o böyle bir şey yapacağına inanıyor musun?",
+   "sent": "You really think she'd do that?"
+  },
+  {
+   "line": "I don't think, I know. She's done it before.",
+   "ms": 314,
+   "output": "Ben sanmıyorum, biliyorum. Daha önce de bunu yapmış.",
+   "sent": "I don't think, I know. She's done it before."
+  },
+  {
+   "line": "Then we tell her the truth.",
+   "ms": 252,
+   "output": "Sonra ona gerçeği söylüyoruz.",
+   "sent": "Then we tell her the truth."
+  },
+  {
+   "line": "Fine. But you're the one",
+   "ms": 223,
+   "output": "Tamam. Ama sen yapıyorsun.",
+   "sent": "Fine. But you're the one"
+  },
+  {
+   "line": "who's gonna explain it to her.",
+   "ms": 303,
+   "output": "Tamam. Ama bu konuyu ona sen açıklayacaksın.",
+   "sent": "Fine. But you're the one who's gonna explain it to her."
+  },
+  {
+   "line": "Hey, you want some more? There's a little bit left.",
+   "ms": 256,
+   "output": "Hey, daha ister misin? Hala biraz var.",
+   "sent": "Hey, you want some more? There's a little bit left."
+  },
+  {
+   "line": "Nah, I'm good, bro. I gotta drive.",
+   "ms": 317,
+   "output": "Hayır, ben iyiyim, kardeş. Arabamı kullanmam gerekiyor.",
+   "sent": "Nah, I'm good, bro. I gotta drive."
+  },
+  {
+   "line": "Since when do you care about that?",
+   "ms": 249,
+   "output": "O konuda ne zaman ilgilenmeye başladın?",
+   "sent": "Since when do you care about that?"
+  },
+  {
+   "line": "Since the cops pulled me over last week, man.",
+   "ms": 260,
+   "output": "Polis beni geçen hafta durdurduktan sonra...",
+   "sent": "Since the cops pulled me over last week, man."
+  },
+  {
+   "line": "Whatever you do, don't look back.",
+   "ms": 250,
+   "output": "Ne yaparsan yap, geçmişe bakma.",
+   "sent": "Whatever you do, don't look back."
+  },
+  {
+   "line": "Keep your head down and",
+   "ms": 170,
+   "output": "Başını dik tut ve",
+   "sent": "Keep your head down and"
+  },
+  {
+   "line": "follow the river until you reach the old mill.",
+   "ms": 368,
+   "output": "Başını dik tut ve nehir boyunca ilerle, eski değirime ulaşana kadar.",
+   "sent": "Keep your head down and follow the river until you reach the old mill."
+  },
+  {
+   "line": "We interrupt this message to bring you",
+   "ms": 188,
+   "output": "Bu mesajı keserek, size",
+   "sent": "We interrupt this message to bring you"
+  },
+  {
+   "line": "to bring you something really special today.",
+   "ms": 362,
+   "output": "Bu mesajı keserek, size bugün gerçekten özel bir şey sunmak istiyoruz.",
+   "sent": "We interrupt this message to bring you something really special today."
+  },
+  {
+   "line": "So I was going to...",
+   "ms": 148,
+   "output": "Yani ben...",
+   "sent": "So I was going to..."
+  },
+  {
+   "line": "...tell you about the money, but it's gone.",
+   "ms": 356,
+   "output": "O halde, sana parayla ilgili şeyi anlatmak istiyordum, ama artık yok.",
+   "sent": "So I was going to tell you about the money, but it's gone."
+  },
+  {
+   "line": "Gone? What do you mean, gone?",
+   "ms": 323,
+   "output": "Kayboldu mu? Ne demek, kayboldu?",
+   "sent": "Gone? What do you mean, gone?"
+  },
+  {
+   "line": "I mean somebody took it. All of it.",
+   "ms": 316,
+   "output": "Benim kastettiğim, birisi onu almış. Hepsi.",
+   "sent": "I mean somebody took it. All of it."
+  },
+  {
+   "line": "Was she acting weird, or...",
+   "ms": 265,
+   "output": "Tuhaf davranıyor muydu, yoksa...",
+   "sent": "Was she acting weird, or..."
+  },
+  {
+   "line": "No more than usual. Why?",
+   "ms": 299,
+   "output": "Normalden farklı bir durum yok. Neden?",
+   "sent": "No more than usual. Why?"
+  },
+  {
+   "line": "Because she called me twice last night.",
+   "ms": 254,
+   "output": "Çünkü geçen gece bana iki kere aradı.",
+   "sent": "Because she called me twice last night."
+  },
+  {
+   "line": "Did you pick up?",
+   "ms": 187,
+   "output": "Aradın mı?",
+   "sent": "Did you pick up?"
+  },
+  {
+   "line": "No. I was asleep.",
+   "ms": 193,
+   "output": "Hayır, uyuyordum.",
+   "sent": "No. I was asleep."
+  },
+  {
+   "line": "Get in the car. Now.",
+   "ms": 190,
+   "output": "Arabaa bin. Şimdi.",
+   "sent": "Get in the car. Now."
+  },
+  {
+   "line": "Are you out of your mind? They're right behind us!",
+   "ms": 329,
+   "output": "Aklın mı başın, sen? Onlar hemen arkamızda!",
+   "sent": "Are you out of your mind? They're right behind us!"
+  },
+  {
+   "line": "That's why I said now!",
+   "ms": 201,
+   "output": "İşte bu yüzden şimdi dedim!",
+   "sent": "That's why I said now!"
+  },
+  {
+   "line": "Kind of just said screw it and built the whole thing at once.",
+   "ms": 475,
+   "output": "Yani, sadece \"tamam, artık yapalım\" deyip, her şeyi aynı anda inşa etmeye karar verdik.",
+   "sent": "Kind of just said screw it and built the whole thing at once."
+  },
+  {
+   "line": "Honestly, it was not this hard to get the wings in",
+   "ms": 364,
+   "output": "Dürüst olmak gerekirse, kanatları elde etmek bu kadar zor değildi.",
+   "sent": "Honestly, it was not this hard to get the wings in"
+  },
+  {
+   "line": "get the wings in on the normal one.",
+   "ms": 453,
+   "output": "Dürüst olmak gerekirse, normal versiyonda kanatları takmak bu kadar zor olmamalıydı.",
+   "sent": "Honestly, it was not this hard to get the wings in on the normal one."
+  },
+  {
+   "line": "Watch your step. The floor's rotten.",
+   "ms": 239,
+   "output": "Dikkatli ol. Zeminde sorun var.",
+   "sent": "Watch your step. The floor's rotten."
+  },
+  {
+   "line": "I've got it. Go on ahead,",
+   "ms": 252,
+   "output": "Anladım. İlerleyebilirsin.",
+   "sent": "I've got it. Go on ahead,"
+  },
+  {
+   "line": "I'll catch up with you at the gate.",
+   "ms": 367,
+   "output": "Anladım. İlerleyebilirsin, ben kapıda seni bekleyeceğim.",
+   "sent": "I've got it. Go on ahead, I'll catch up with you at the gate."
+  },
+  {
+   "line": "You'd better. I'm not coming back for you.",
+   "ms": 342,
+   "output": "Bunu yapman daha iyi olur. Ben sana geri dönmeye gelmiyorum.",
+   "sent": "You'd better. I'm not coming back for you."
+  },
+  {
+   "line": "Don't you worry about that.",
+   "ms": 232,
+   "output": "O konuda endişelenmene gerek yok.",
+   "sent": "Don't you worry about that."
+  }
+ ]
+}

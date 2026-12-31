@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Alachemin'in setup'ı. Aynı kod iki yerde: Alachemin-Kur-....exe (program içinde gömülü) ve kurulan klasördeki Alachemin.Kur.exe (kaldırıcı).
+       Sunucu, SQL ve Npgsql içermez. Paket: tools\alachemin-pc-kurulum\paket.ps1 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AssemblyName>Alachemin.Kur</AssemblyName>
+    <RootNamespace>Alachemin.Kur</RootNamespace>
+    <AssemblyTitle>Alachemin kurulumu</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Alachemin.App\Assets\alachemin.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Kurulacak program (zip); yalnız setup derlenirken verilir -->
+    <ProgramYuku></ProgramYuku>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <!-- Sıkıştırılmaz: exe'nin içi açıkça görülsün. Kırpma yalnız setup'ın kendi .NET'ini küçültür -->
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);IL2026;IL2050;IL2072</NoWarn>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <!-- Kendi kodumuz kırpılmaz: COM arayüzlerinin sırası bozulmasın -->
+    <TrimmerRootAssembly Include="Alachemin.Kur" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Alachemin.Core\Update\InstallSignals.cs" Link="InstallSignals.cs" />
+    <EmbeddedResource Include="$(ProgramYuku)" LogicalName="program.zip" WithCulture="false" Condition="'$(ProgramYuku)' != ''" />
+    <InternalsVisibleTo Include="Alachemin.Kur.Tests" />
+  </ItemGroup>
+</Project>

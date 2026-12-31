@@ -1,0 +1,12 @@
+/* OBS tarayıcı kaynağı: zemin şeffaf, altyazı altta ortalı. Görünüm ayarları sunucudan gelir (obs.js). */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { display: flex; align-items: flex-end; justify-content: center; font-family: "Segoe UI", system-ui, sans-serif; }
+#box { margin: 0 6vw 6vh; padding: .35em .9em .45em; border-radius: .4em; background: rgba(11, 14, 22, .72);
+       text-align: center; max-width: 88vw; }
+#who { color: #6ee7c8; font-weight: 600; font-size: calc(3.2vh * var(--scale, 1)); }
+#line { color: #fff; font-weight: 500; white-space: pre-line; font-size: calc(4.6vh * var(--scale, 1)); line-height: 1.25; text-shadow: 0 1px 4px #000;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#box.err #line { color: #ff6b8a; font-size: 3vh; }
+#note { position: fixed; top: 8px; left: 8px; color: #ff6b8a; font-size: 14px; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 4px; }
+#prev .p { font-size: calc(3.6vh * var(--scale, 1)); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#box.band { width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0; max-width: none; border-radius: 0; }

@@ -1,0 +1,14 @@
+name: Öneri
+description: Yeni özellik ya da iyileştirme
+labels: [öneri]
+body:
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne istiyorsun?
+    validations:
+      required: true
+  - type: textarea
+    id: neden
+    attributes:
+      label: Hangi durumda işine yarar?

@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'">
+  <title>Alachemin</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="pro.css">
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <aside class="rail">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 4h16a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-7l-7 6.4V22H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" class="m-bubble"/><path d="M9.5 10.5h13M12.5 15.5h7" class="m-lines"/></svg></div>
+      <div class="brand-name">Alachemin</div>
+    </div>
+    <nav id="nav">
+      <button data-page="home" class="active">Ana sayfa</button>
+      <button data-page="library">Kütüphane</button>
+      <button data-page="settings">Ayarlar</button>
+    </nav>
+    <div class="rail-foot">
+      <button class="status-pill" id="statusBtn" type="button" title="Çeviriyi başlat / durdur (Ctrl+Alt+T)"><span class="dot" id="statusDot"></span><span id="statusText">Kapalı</span><small id="statusGame"></small></button>
+      <button class="bar-link srv-light" id="srvLight" type="button" data-go="account" title="Hesap sunucusu denetleniyor"><span class="dot" id="srvDot"></span><span id="srvText" role="status">Sunucu denetleniyor</span></button>
+      <button class="bar-link update-chip" id="upChip" type="button" title="Sürüm ve güncelleme — tıklayınca güncelleme bölümü açılır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.6M20 5v6h-6"/></svg><b id="upChipText">Sürüm</b><small id="upChipSub">denetleniyor…</small></button>
+      <button class="bar-link" id="fbBtn" type="button">Görüş gönder</button>
+      <button class="bar-link" id="acctChip" type="button" data-go="account" title="Hesap: giriş yapılmadı">Hesap<span class="acct-dot" id="acctDot" hidden></span></button>
+    </div>
+  </aside>
+
+  <main id="pages">
+    <nav id="setTabs" class="set-tabs sn" aria-label="Ayarlar" hidden>
+      <div class="sn-group">Okuma</div>
+      <button data-tab="source"><span>Görüntü kaynağı</span></button>
+      <button data-tab="translate"><span>Çeviri</span></button>
+      <button data-tab="glossaries"><span>Sözlükler</span></button>
+      <div class="sn-group">Gösterim</div>
+      <button data-tab="subtitle"><span>Altyazı</span></button>
+      <button data-tab="output"><span>Çıkış</span></button>
+      <button data-tab="voice"><span>Dublaj (deneysel)</span></button>
+      <button data-tab="tv"><span>TV</span></button>
+      <div class="sn-group">Uygulama</div>
+      <button data-tab="account"><span>Hesap</span></button>
+      <button data-tab="shortcuts"><span>Kısayollar</span></button>
+      <button data-tab="history"><span>Geçmiş</span></button>
+      <button data-tab="theme"><span>Tema</span></button>
+      <button data-tab="report"><span>Hata bildir</span></button>
+      <button data-tab="about"><span>Hakkında</span></button>
+      <button data-tab="legal"><span>Gizlilik ve yasal</span></button>
+    </nav>
+    <!-- ANA SAYFA -->
+    <section class="page active" data-page="home">
+      <header class="home-top">
+        <div class="home-game">
+          <h1 id="lgName">Alachemin</h1>
+          <p><span id="heroState">Durdu</span> <span id="lgSub">Kütüphaneden bir oyun seç</span></p>
+        </div>
+        <button class="secondary" data-go="library" id="lgChange">Oyunu değiştir</button>
+        <button class="secondary" id="pauseBtn" disabled title="Oturum açık kalır; ekrandaki satır donar, yeni çeviri başlamaz"><span>Duraklat</span></button>
+        <button class="primary start js-start" id="lgStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 12 8-12 8z"/></svg><span>Devam et</span></button>
+        <button class="primary start" id="startBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 12 8-12 8z"/></svg><span>Başlat</span></button>
+      </header>
+      <div class="home-alerts">
+        <section class="widget" id="gameBar" hidden>
+          <span class="alert-text">Bu oyun mu? <b id="gameGuess"></b></span>
+          <div class="toolbar">
+            <button class="primary small" id="gameSave">Evet, kaydet</button>
+            <button class="secondary small" id="gameChange">Değiştir</button>
+            <button class="quiet small" id="gameHide" title="Bu oturumda gösterme">Gizle</button>
+          </div>
+        </section>
+        <section class="widget" id="crashCard" hidden>
+          <span class="alert-text"><b>Uygulama beklenmedik şekilde kapandı</b> <span class="muted">Günlük dosyaları: <span id="crashLogPath"></span></span></span>
+          <div class="toolbar">
+            <button class="secondary small" id="crashOpenLogs">Günlük klasörünü aç</button>
+            <button class="secondary small" data-copylog>Günlüğü kopyala</button>
+            <button class="secondary small" data-go="report">Hata bildir</button>
+            <button class="quiet small" id="crashClose">Kapat</button>
+          </div>
+        </section>
+        <section class="widget" id="problemCard" hidden>
+          <span class="alert-text"><b id="problemTitle">Görüntü gelmiyor</b> <span class="muted"><span id="problemSub"></span>. <span id="problemText"></span></span></span>
+          <div class="toolbar">
+            <button class="primary small" id="problemReconnect">Yeniden bağlan</button>
+            <button class="quiet small" id="problemClose">Kapat</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="home-cols">
+        <section class="panel" id="liveCard" aria-label="Canlı çeviri">
+          <div class="home-view">
+            <img id="homeView" alt="Oyunun canlı görüntüsü" draggable="false" hidden>
+            <p id="homeWait">Oyunun görüntüsü burada görünür.</p>
+          </div>
+          <div class="hero-src" id="heroSrc"></div>
+          <div class="hero-line" id="heroLine">Henüz çeviri yok.</div>
+          <div class="live-foot">
+            <span><b id="stAvg">—</b> ortalama gecikme</span>
+            <span><b id="stLpm">—</b> satır/dk</span>
+            <span><b id="stCache">—</b> önbellekten</span>
+            <span class="hero-meta" id="heroMeta"></span>
+            <button class="secondary small" data-go="history">Geçmiş</button>
+          </div>
+        </section>
+        <aside class="home-side">
+          <h2 class="sec">Hazırlık <small id="setupSummary"></small></h2>
+          <div class="panel rows" id="checks">
+            <button class="setup-check" data-check="source" data-go="source"><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="rt"><b>Görüntü kaynağı</b><small id="qSource">Seçilmedi</small></span><span class="act">Değiştir</span></button>
+            <button class="setup-check" data-check="area" data-go="source"><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="rt"><b>Altyazı alanı</b><small id="qArea">İşaretlenmedi</small></span><span class="act">İşaretle</span></button>
+            <button class="setup-check" data-check="engine" data-go="translate"><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="rt"><b>Çeviri motoru</b><small><span id="engineName">—</span> · <span id="engineTag">—</span></small></span><span class="act">Değiştir</span></button>
+          </div>
+          <h2 class="sec">Sık kullanılan</h2>
+          <div class="home-quick">
+            <button class="secondary" data-go="subtitle" id="qLook">Yazı stili</button>
+            <button class="secondary" id="lgOpen">Bu oyunun sözlüğü</button>
+            <button class="secondary" id="resetBtn" title="Oyun ya da sahne değişti: bağlam ve çeviri önbelleği sıfırlanır">Bağlamı sıfırla</button>
+            <button class="secondary" id="demoBtn" title="Oyun olmadan örnek satırlarla katman, OBS, TV ve dublajı dene"><span>Deneme modu</span></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- KÜTÜPHANE: oyunlar -->
+    <section class="page" data-page="library">
+      <header class="page-head lib-head-row">
+        <div><h1>Kütüphane</h1><p>Oyunların. Birini seç, başlat; her oyunun kendi ayarı, görünümü ve sözlüğü var.</p></div>
+        <div class="row lib-add"><input id="libNewName" aria-label="Oyun adı" maxlength="80" spellcheck="false" placeholder="Oyun adı"><button class="primary" id="libAdd">Oyun ekle</button></div>
+      </header>
+      <div class="cols lib-cols">
+        <div class="col">
+          <label class="check"><input type="checkbox" id="libAuto"><span>Oyunu otomatik tanı: pencere adından ya da altyazıdaki adlardan (Lucia, Vice City…) oyunu anlar, o oyuna geçer ve sözlüğünü kurar</span></label>
+          <div class="lib-grid games kay fill" id="libGames"></div>
+        </div>
+        <div class="col">
+          <div class="glass">
+            <h3>Profiller ve yedek</h3>
+            <p class="muted">Bütün oyun profilleri, sözlükler, eklenen kütüphaneler ve ayarlar tek dosyaya yedeklenir; başka bilgisayarda geri yüklenir. API anahtarları, modeller ve çeviri geçmişi yedeğe girmez.</p>
+            <p class="muted">Tek oyunu paylaşmak için oyunun sayfasındaki <b>Paylaşım dosyası</b>nı kullan.</p>
+            <div class="toolbar"><button class="secondary" id="bkExport">Hepsini yedekle</button><button class="secondary" id="bkOpen">Yedeği geri yükle</button></div>
+            <div class="pack-preview" id="bkPreview" hidden>
+              <p class="kay" id="bkSummary"></p>
+              <p class="hint">Geri yükleme şu anki ayarların yerine geçer; aynı adlı sözlükler yedektekiyle değişir, diğerleri kalır.</p>
+              <div class="toolbar"><button class="primary" id="bkApply">Geri yükle</button><button class="ghost" id="bkCancel">Vazgeç</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OYUN SAYFASI: seçili oyunun durumu, ayarları ve sözlüğü -->
+    <section class="page" data-page="game">
+      <header class="page-head lib-head-row">
+        <button class="quiet small" id="gpBack">← Kütüphane</button>
+        <div class="grow"><h1 id="gpName">Oyun</h1><p id="gpSub">Bu sayfadaki her şey yalnız bu oyuna kaydedilir; oyun değişince onunkiler yüklenir.</p></div>
+        <button class="primary js-start" id="gpStart"><span>Başlat</span></button>
+      </header>
+      <div class="cols">
+        <div class="col">
+          <div class="glass">
+            <h3>Durum <span class="tag" id="gpState">Durdu</span></h3>
+            <div class="hero-line gp-line" id="gpLine">Henüz çeviri yok.</div>
+            <p class="muted" id="gpMeta"></p>
+          </div>
+          <div class="glass">
+            <h3>Bu oyunun ayarları</h3>
+            <p class="muted" id="gpLook">—</p>
+            <div class="toolbar">
+              <button class="secondary small" data-go="source">Altyazı alanı ve yer</button>
+              <button class="secondary small" data-go="subtitle">Görünüm</button>
+              <button class="secondary small" data-go="translate">Çeviri motoru</button>
+            </div>
+          </div>
+          <div class="glass gp-source" id="gpSourceCard">
+            <h3>Kaynak <span class="tag" id="gpSourceTag">—</span></h3>
+            <p class="gp-ask" id="gpAsk" hidden>Yeni oyun: hangi ekranı ya da pencereyi okuyayım? Aşağıdan seç.</p>
+            <div class="gp-source-row">
+              <label>Okunacak yer<select id="gpSource"></select></label>
+              <label>Çeviri hangi ekranda<select id="gpScreen"><option value="0">Kaynağın olduğu ekran</option></select></label>
+            </div>
+            <div class="toolbar"><button class="ghost small" id="gpIdentify">Ekranları tanı</button><button class="ghost small" id="gpRefresh">Yenile</button></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass fill">
+            <h3>Sözlük <small class="muted" id="glossaryGame"></small></h3>
+            <p class="muted">Karakter, yer ve eşya adları. Türkçe karşılığı boş bırakılan terim çevrilmeden aynen kalır.</p>
+            <div class="glossary kay" id="glossaryRows"></div>
+            <div class="toolbar">
+              <button class="ghost small" id="glossaryAdd">Terim ekle</button>
+              <button class="primary small" id="glossarySave">Sözlüğü kaydet</button>
+              <button class="ghost small" id="glossaryExport">Dışa aktar</button>
+              <label class="ghost small button">İçe aktar<input type="file" id="glossaryImport" accept=".json,application/json" hidden></label>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass fill">
+            <h3>Son çeviriler <button class="quiet small" data-go="history">Tüm geçmiş</button></h3>
+            <div class="gp-history kay" id="gpHistory"></div>
+          </div>
+          <div class="glass">
+            <h3>Paylaşım dosyası</h3>
+            <p class="muted">Sözlük, görünüm, altyazı alanı ve ek talimat tek imzalı dosyada. API anahtarı ve sunucu ayarı asla girmez.</p>
+            <div class="toolbar">
+              <button class="ghost small" id="packExport">Paketi dışa aktar</button>
+              <button class="ghost small" id="packOpen">Paket yükle</button>
+            </div>
+            <p class="muted">Yayıncı kimliğin: <code id="packMe">—</code></p>
+            <div class="pack-preview" id="packPreview" hidden>
+              <p><b id="packName"></b> — <span id="packGame"></span>, <span id="packTerms"></span> terim</p>
+              <p id="packSig"></p>
+              <label class="switch"><input type="checkbox" id="packArea"><span>Altyazı alanını da al</span></label>
+              <label class="switch"><input type="checkbox" id="packInstr"><span>Ek talimatı da al</span></label>
+              <label class="switch"><input type="checkbox" id="packLook"><span>Görünüm profilini de al (yazı, çerçeve, yerleşim)</span></label>
+              <div class="toolbar">
+                <button class="primary small" id="packApply">Uygula</button>
+                <button class="ghost small" id="packCancel">Vazgeç</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AYARLAR → SÖZLÜKLER: hazır sözlükler + tüm oyunların sözlükleri bir arada -->
+    <section class="page" data-page="glossaries">
+      <header class="page-head"><h1>Sözlükler</h1><p>Hazır oyun sözlükleri ve tüm oyunlarının sözlükleri bir arada. Düzenlemek için oyunun sayfasını aç.</p></header>
+      <div class="cols">
+        <div class="col">
+          <div class="glass fill">
+            <h3>Hazır sözlükler</h3>
+            <div class="row lib-import">
+              <input id="libUrl" aria-label="Kütüphane adresi" spellcheck="false" placeholder="https:// ile başlayan kütüphane adresi (.json)">
+              <button class="secondary small" id="libFromUrl">Adresten ekle</button>
+              <button class="secondary small" id="libFromFile">Dosyadan ekle</button>
+            </div>
+            <p class="muted">Karakter ve yer adları çevrilmeden kalır, sık terimler hep aynı Türkçe karşılıkla çevrilir. Kurunca kendi eklediğin terimler korunur.</p>
+            <div class="lib-grid kay" id="libBuiltin"></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass fill">
+            <h3>Tüm sözlükler <small class="muted" id="gaCount"></small></h3>
+            <input id="gaFilter" aria-label="Terim ya da oyun ara" spellcheck="false" placeholder="Terim ya da oyun ara">
+            <div id="gaList" class="ga-list kay"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KAYNAK -->
+    <section class="page" data-page="source">
+      <header class="page-head"><h1>Görüntü kaynağı</h1><p>PS Remote Play, OBS projektörü ya da herhangi bir oyun penceresi.</p></header>
+      <div class="cols source-cols">
+        <div class="col">
+          <div class="glass fill">
+            <div class="seg parts" role="tablist" aria-label="Görüntü kaynağı bölümleri">
+              <button role="tab" data-part-btn="pencere" aria-selected="true">Kaynak</button>
+              <button role="tab" data-part-btn="alan" aria-selected="false">Ek alanlar</button>
+              <button role="tab" data-part-btn="metin" aria-selected="false">Okunan metin</button>
+            </div>
+            <div class="part" data-part="pencere">
+              <div class="toolbar"><button class="ghost small" id="identifyScreens" title="Her ekranda büyük numara gösterir">Ekranları tanı</button><button class="ghost small" id="refreshWindows">Yenile</button></div>
+              <div class="win-list kay" id="winList"><div class="muted">Yükleniyor…</div></div>
+            </div>
+            <div class="part" id="regionsCard" data-part="alan" hidden>
+              <p class="hint">Ana altyazı alanının yanında en çok 3 alan daha (ör. "Görev", "Telefon"). "Sürekli" alan seyrek okunur, çevirisi üstünde durur; "Kısayolla" alan kısayola basınca bir kez çevrilir. Alanı önizlemede fareyle çiz.</p>
+              <div class="toolbar"><button class="ghost small" id="regionAdd">Alan ekle</button></div>
+              <ul class="regions kay" id="regionList"></ul>
+              <div class="toolbar">
+                <button class="secondary small" id="quickScreen" title="Tüm ekranı oku, her yazı bloğunu orijinalinin üstünde çevir (15 sn)">Ekranı çevir</button>
+                <button class="secondary small" id="quickFree" title="Kareyi dondur, bir alan sürükle, çevirisini yanında göster">Alan seçip çevir</button>
+              </div>
+              <p class="hint">Bu iki düğme çeviri kapalıyken de çalışır; tuşları Kısayollar sayfasında.</p>
+            </div>
+            <div class="part" data-part="metin" hidden>
+              <div class="toolbar"><button class="ghost small" id="readToggle">Okumayı dene</button><span class="pill" id="ocrPill">—</span></div>
+              <div class="ocr-lines kay" id="ocrLines"><div class="muted">Okuma kapalı.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass fill">
+            <div class="card-head">
+              <h3>Önizleme</h3>
+              <span class="cap-msg" id="capMsg"></span>
+              <span class="pill" id="capPill">Kapalı</span>
+            </div>
+            <div class="preview" id="preview">
+              <img id="previewImg" alt="" draggable="false">
+              <div class="area" id="areaBox"><span>Altyazı alanı</span></div>
+              <div class="trans" id="transBox"><span>Çeviri burada</span><b>Örnek çeviri satırı</b></div>
+              <div class="preview-empty" id="previewEmpty">Soldan bir pencere seç.</div>
+            </div>
+            <div class="toolbar" id="areaPresets">
+              <button class="secondary small" data-preset="bottom">Alt</button>
+              <button class="secondary small" data-preset="top">Üst</button>
+              <button class="secondary small" data-preset="full">Tam ekran</button>
+              <button class="secondary small" data-preset="custom" title="Son sürüklediğin alan">Özel</button>
+              <span class="hint grow">Altyazının çıktığı yeri görüntünün üstünde fareyle sürükleyerek işaretle. Kesikli kutu çevirinin çıkacağı yerdir.</span>
+            </div>
+            <div class="place-row three">
+              <label>Çeviri nerede görünsün
+                <select id="placeSel">
+                <option value="Cover">Orijinal altyazının üstüne (örter)</option>
+                <option value="Above">Orijinal altyazının hemen üstünde</option>
+                <option value="Bottom">Pencerenin en altında</option>
+                <option value="Top">Pencerenin en üstünde</option>
+                <option value="Custom">Özel (Katmanı konumlandır ile ayarlandı)</option>
+                </select>
+              </label>
+              <label>Çeviri hangi ekranda
+                <select id="overlayScreen"><option value="0">Kaynağın olduğu ekran (önerilen)</option></select>
+              </label>
+              <label>Yazı boyu <span id="scaleVal">100%</span>
+                <input type="range" id="scaleRange" min="50" max="200" step="10" value="100">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÇEVİRİ -->
+    <section class="page" data-page="translate">
+      <header class="page-head lib-head-row">
+        <div><h1>Çeviri</h1><p>Anahtarlar bu bilgisayarda Windows şifrelemesiyle saklanır, hiçbir yere gönderilmez.</p></div>
+        <div class="seg parts" role="tablist" aria-label="Çeviri bölümleri">
+          <button role="tab" data-part-btn="motor" aria-selected="true">Motor ve davranış</button>
+          <button role="tab" data-part-btn="modeller" aria-selected="false">Çevrimdışı modeller</button>
+          <button role="tab" data-part-btn="anahtar" aria-selected="false">Sunucu ve anahtarlar</button>
+        </div>
+      </header>
+      <div class="cols" data-part="motor">
+        <div class="col">
+          <div class="panel rows choices" id="engineChoices" role="radiogroup" aria-label="Çeviri motoru">
+            <div class="pick" id="offlineChoice"><label><input type="radio" name="engine" value="Offline"><span class="rt"><b>Çevrimdışı model</b><small id="offlineSub">İnternetsiz, bu bilgisayarda çalışır</small></span></label><span class="ready" id="offlineReady" hidden>Hazır</span><button class="secondary small" id="offlineOpen" type="button">Modeller</button></div>
+            <label><input type="radio" name="engine" value="OpenAiCompatible"><span class="rt"><b>Yerel sunucu</b><small>Ollama, LM Studio ya da OpenAI uyumlu</small></span></label>
+            <label><input type="radio" name="engine" value="DeepL"><span class="rt"><b>DeepL</b><small>Kendi API anahtarınla</small></span></label>
+            <label><input type="radio" name="engine" value="Gemini"><span class="rt"><b>Gemini</b><small>Google AI Studio anahtarıyla</small></span></label>
+            <label><input type="radio" name="engine" value="Claude"><span class="rt"><b>Claude</b><small>Anthropic anahtarıyla</small></span></label>
+          </div>
+          <div class="glass">
+            <h3>Dene</h3>
+            <div class="row try">
+              <input id="tryText" aria-label="Denenecek İngilizce satır" spellcheck="false" value="MARCUS: We have to reach the bridge before the storm hits.">
+              <button class="primary" id="tryBtn">Çevir</button>
+            </div>
+            <p class="try-out" id="tryOut" role="status"></p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="panel rows">
+            <div class="set-row"><span class="rt"><b id="speedTitle">Çeviri hızı</b><small id="speedDesc">Değişiklik hemen uygulanır</small></span>
+              <div class="seg" id="speedChoices" role="radiogroup" aria-labelledby="speedTitle" aria-describedby="speedDesc">
+                <label><input type="radio" name="speed" value="fast"><span>Hızlı</span></label>
+                <label><input type="radio" name="speed" value="balanced"><span>Dengeli</span></label>
+                <label><input type="radio" name="speed" value="accurate"><span>Doğru</span></label>
+              </div>
+            </div>
+            <label class="set-row"><span class="rt"><b>Oyun adı</b><small>İsteğe bağlı; değişince bağlam sıfırlanır</small></span><input id="gameName" maxlength="80" spellcheck="false" placeholder="Örn. oyunun tam adı"></label>
+            <label class="set-row"><span class="rt"><b>Adsız satırlar</b><small>Altyazısı hep "Ad: …" olan oyunda menü ve tabela yazısını atlar</small></span>
+              <select id="nameless"><option value="Auto">Otomatik (önerilen)</option><option value="Translate">Hep çevir</option><option value="Skip">Hiç çevirme (görev ipuçları hariç)</option></select></label>
+            <details class="adv" id="speedAdv">
+              <summary>Gelişmiş hız ayarı</summary>
+              <div class="place-row">
+                <label>Kararlılık okuması <span id="spReadsVal">2</span>
+                  <input type="range" id="spReads" min="1" max="4" step="1" value="2">
+                </label>
+                <label>Bozuk okuma beklemesi (sn) <span id="spGarbledVal">0.7</span>
+                  <input type="range" id="spGarbled" min="0.2" max="2" step="0.1" value="0.7">
+                </label>
+                <label>Yarım cümle beklemesi (sn) <span id="spIncompleteVal">0.0</span>
+                  <input type="range" id="spIncomplete" min="0" max="1.5" step="0.1" value="0">
+                </label>
+                <label>Cümle birleştirme penceresi (sn) <span id="spJoinVal">5</span>
+                  <input type="range" id="spJoin" min="1" max="10" step="1" value="5">
+                </label>
+              </div>
+              <p class="hint">Sürgüyü oynatınca hazır mod yerine bu sayılar kullanılır. "Dengeli"ye dönmek için bir mod seç.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+      <div class="cols" data-part="modeller" hidden>
+        <div class="col">
+          <div class="glass fill" id="offlineBox">
+            <p class="muted" id="offlineInfo">—</p>
+            <div class="toolbar">
+              <label class="field inline"><span>CPU iş parçacığı</span>
+                <select id="offlineThreads" title="Değişince model yeniden yüklenir"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+              </label>
+              <label class="check"><input type="checkbox" id="informalChk"> <span>"Sen" diye hitap et (oyun diyaloğu; TranslateGemma'da geçerli)</span></label>
+            </div>
+            <p class="try-out err" id="offlineErr"></p>
+            <div class="model-list kay" id="modelList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cols" data-part="anahtar" hidden>
+        <div class="col">
+          <div class="glass">
+            <h3>Yerel sunucu</h3>
+            <label class="field"><span>Sunucu adresi</span><input id="llmBaseUrl" spellcheck="false"></label>
+            <label class="field"><span>Model adı</span><input id="llmModel" spellcheck="false"></label>
+            <div class="toolbar">
+              <button class="ghost small" data-preset="ollama">Ollama</button>
+              <button class="ghost small" data-preset="lmstudio">LM Studio</button>
+            </div>
+          </div>
+          <div class="glass">
+            <h3>Bulut modelleri</h3>
+            <label class="field"><span>Claude modeli</span><input id="claudeModel" spellcheck="false" placeholder="claude-haiku-5-5 (hızlı) · claude-opus-5-5 (en iyi, yavaş)"></label>
+            <label class="field"><span>Gemini modeli</span><input id="geminiModel" spellcheck="false"></label>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass">
+            <h3>API anahtarları</h3>
+            <div class="keys" id="keys"></div>
+          </div>
+          <div class="glass">
+            <label class="field"><span>Ek talimat <small id="extraCount">0 / 1000</small></span>
+              <textarea id="extraInstruction" rows="3" maxlength="1000" placeholder="Örn. Argo ifadeleri yumuşatmadan çevir."></textarea></label>
+          </div>
+        </div>
+      </div>
+      <div class="save-bar"><span class="muted">Motor, oyun adı, model ve ek talimat Kaydet'e basınca uygulanır; hız ve adsız satırlar hemen.</span><button class="primary" id="saveTranslate">Kaydet</button></div>
+    </section>
+
+    <!-- ÇIKIŞ -->
+    <section class="page" data-page="subtitle">
+      <header class="page-head"><h1>Altyazı</h1><p>Çevirinin nasıl göründüğü ve ekranda ne kadar kaldığı. Ekran katmanı, OBS ve TV bu stili kullanır.</p></header>
+      <div class="cols sub-cols">
+        <div class="col">
+          <div class="glass">
+            <h3>Yazı</h3>
+            <div class="place-row">
+              <label>Yazı tipi
+                <select id="lkFont"><option>Segoe UI</option><option>Bahnschrift</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Calibri</option><option>Trebuchet MS</option><option>Georgia</option><option>Consolas</option></select>
+              </label>
+              <label>Yazı rengi
+                <input type="color" id="lkColor" value="#ffffff">
+              </label>
+              <label>En çok satır
+                <select id="lkLines"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+              </label>
+            </div>
+            <label class="check"><input type="checkbox" id="lkBold"><span>Kalın yazı</span></label>
+            <label class="check"><input type="checkbox" id="lkFixed"><span>Sabit yazı boyu (boyunu Görüntü kaynağı sayfası belirler)</span></label>
+          </div>
+          <div class="glass">
+            <h3>Önceki satırlar</h3>
+            <p class="muted">Hızlı diyaloglarda bir önceki satırı kaçırmamak için.</p>
+            <label class="check"><input type="checkbox" id="lkStack"><span>Önceki satırları üstte tut (yeni satırın üstünde soluk görünür)</span></label>
+            <div class="place-row">
+              <label>Üstte tutulan satır sayısı
+                <select id="lkStackN"><option value="1">1</option><option value="2">2</option></select>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass">
+            <h3>Arka plan ve kontur</h3>
+            <label class="check"><input type="checkbox" id="lkBox"><span>Arka plan kutusu (orijinal altyazıyı örtmek için açık kalsın)</span></label>
+            <div class="place-row">
+              <label>Kutu donukluğu <span id="lkBoxVal">90%</span>
+                <input type="range" id="lkBoxA" min="0" max="100" step="5" value="90">
+              </label>
+              <label>Arka plan alanı
+                <select id="lkBand"><option value="frame">Sabit çerçeve</option><option value="text">Yazı kadar</option><option value="band">Tam bant</option></select>
+              </label>
+            </div>
+            <label class="check"><input type="checkbox" id="lkOutline"><span>Kontur / gölge</span></label>
+            <div class="place-row">
+              <label>Kontur / gölge gücü <span id="lkOutlineVal">4</span>
+                <input type="range" id="lkOutlineK" min="1" max="10" step="1" value="4">
+              </label>
+            </div>
+          </div>
+          <div class="glass">
+            <h3>Konuşmacı</h3>
+            <p class="muted">Oyun konuşmacı adını yazıyorsa çevirinin başında gösterilir.</p>
+            <label class="check"><input type="checkbox" id="lkWho"><span>Konuşmacı adını göster</span></label>
+            <label class="check"><input type="checkbox" id="lkWhoInline"><span>Konuşmacı adı metnin başında, aynı satırda ("Lucia: …")</span></label>
+            <label class="check"><input type="checkbox" id="lkWhoCol"><span>Konuşmacıya göre renk (her ad hep aynı renkte)</span></label>
+          </div>
+        </div>
+        <div class="col">
+          <div class="sub-stage fill">
+            <div class="look-preview" id="lookPrev"><div class="look-box" id="lookBox"><em id="lookOld" hidden>Önceki satır soluk görünür.</em><b id="lookWho">Anya</b><span id="lookLine">Fırtına gelmeden köprüye varmalıyız, yoksa geri dönemeyiz.</span></div></div>
+            <div class="sub-presets" id="subPresets">
+              <span class="muted">Hazır stil:</span>
+              <button class="chip" data-preset="clear">Okunaklı</button>
+              <button class="chip" data-preset="film">Film</button>
+              <button class="chip" data-preset="light">Hafif</button>
+              <button class="chip" data-preset="big">Büyük ve kalın</button>
+            </div>
+          </div>
+          <div class="glass">
+            <h3>Ekranda kalma süresi</h3>
+            <p class="muted">Çevirinin ekranda ne kadar kalacağı. Süre, çevirinin göründüğü andan sayılır.</p>
+            <div class="place-row">
+              <label>En kısa gösterim (sn)<input type="number" id="tmMin" min="0" max="10" step="0.1"></label>
+              <label>En uzun gösterim (sn, 0 = sınırsız)<input type="number" id="tmMax" min="0" max="60" step="0.5"></label>
+              <label>Okuma hızı (karakter/sn, 0 = kapalı)<input type="number" id="tmCps" min="0" max="60" step="1"></label>
+              <label>Orijinal kalkınca tut (sn, en çok 3)<input type="number" id="tmHold" min="0" max="3" step="0.1"></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="hint" id="lkProfile"></p>
+    </section>
+
+    <section class="page" data-page="output">
+      <header class="page-head"><h1>Çıkış</h1><p>Çevirinin gittiği yerler: oyunun üstündeki katman, yayın penceresi ve OBS.</p></header>
+      <div class="cols">
+        <div class="col">
+          <div class="glass">
+            <h3>Ekran katmanı</h3>
+            <p class="muted">Çeviri, seçtiğin pencerenin altyazı alanının üstünde gösterilir.</p>
+            <label class="switch"><input type="checkbox" id="overlayOn"><span>Katmanı göster</span></label>
+            <label class="switch"><input type="checkbox" id="clickThroughOn"><span>Fare tıklamaları oyuna geçsin</span></label>
+            <div class="toolbar"><button class="secondary small" id="moveOverlayBtn" title="Katman fareyi alır; sürükle, köşeden boyutlandır, Esc ile bitir"><span>Katmanı konumlandır</span></button></div>
+            <p class="hint">Yer, kaynak pencereye oranlı olarak etkin oyunun profiline yazılır.</p>
+          </div>
+          <div class="glass">
+            <h3>Yayın penceresi</h3>
+            <p class="muted">"Alachemin Yayın" adlı pencere: düz renk zemin üstünde güncel çeviri. OBS tarayıcı kaynağı kullanamayan uygulamalar bu pencereyi yakalayıp rengi keser.</p>
+            <div class="toolbar">
+              <label class="switch"><input type="checkbox" id="streamOn"><span>Yayın penceresini aç</span></label>
+              <label class="field inline"><span>Zemin rengi</span><select id="streamBg"><option value="green">Yeşil</option><option value="blue">Mavi</option><option value="black">Siyah</option></select></label>
+            </div>
+          </div>
+          <div class="glass">
+            <h3>Sistem tepsisi</h3>
+            <p class="muted">Simge görev çubuğunun yanında durur; menüsünden başlatılır, durdurulur, kapatılır.</p>
+            <label class="switch"><input type="checkbox" id="trayOn"><span>Kapatınca tepsiye küçült</span></label>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass">
+            <h3>OBS tarayıcı kaynağı <span class="pill" id="obsPill">Kapalı</span></h3>
+            <p class="muted">OBS'ta "Tarayıcı" kaynağı ekle, aşağıdaki adresi yapıştır, genişlik ve yükseklik yayın çözünürlüğün olsun. Adres gizli bir anahtar içerir; paylaşma.</p>
+            <div class="toolbar">
+              <label class="switch"><input type="checkbox" id="obsOn"><span>Sunucuyu aç</span></label>
+              <label class="field inline"><span>Port</span><input id="obsPort" type="number" min="1024" max="65535"></label>
+            </div>
+            <div class="row try">
+              <input id="obsUrl" aria-label="OBS tarayıcı kaynağı adresi" readonly spellcheck="false">
+              <button class="ghost" id="obsCopy">Kopyala</button>
+            </div>
+            <div class="toolbar"><button class="ghost small" id="obsRotate" title="Eski adres çalışmaz olur">Anahtarı yenile</button><button class="ghost small" id="obsQrBtn" title="Adres gizli anahtar içerir; yalnız sen basınca çizilir">QR göster</button></div>
+            <p class="try-out err" id="obsErr"></p>
+            <div class="qr-box" id="obsQr" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DUBLAJ -->
+    <section class="page" data-page="voice">
+      <header class="page-head"><h1>Dublaj <span class="beta-tag">Deneysel</span></h1><p>Çeviriyi Windows'un Türkçe sesiyle okur. Ses robotik olabilir, uzun satırlarda gecikebilir; sorun görürsen "Görüş gönder" ile yaz.</p></header>
+      <div class="cols voice-cols">
+        <div class="col">
+          <div class="glass">
+            <h3>Windows sesi</h3>
+            <p class="muted">İnternet gerekmez. En çok 3 satır sırada bekler. Değişiklikler hemen uygulanır.</p>
+            <label class="switch"><input type="checkbox" id="dubOn"><span>Çeviriyi sesli oku</span> <span class="muted">Varsayılan ses: <b id="dubVoice">—</b></span></label>
+            <p class="try-out err" id="dubErr"></p>
+            <div class="place-row three">
+              <label>Ses
+                <select id="dubVoiceSel"></select>
+              </label>
+              <label>Çıkış cihazı
+                <select id="dubDevice"></select>
+              </label>
+              <label>Ses seviyesi <span id="dubVolVal">100</span>
+                <input type="range" id="dubVol" min="0" max="100" step="5" value="100">
+              </label>
+              <label>Hız <span id="dubRateVal">1.0</span>
+                <input type="range" id="dubRate" min="0.5" max="2" step="0.1" value="1">
+              </label>
+              <label>Perde <span id="dubPitchVal">1.0</span>
+                <input type="range" id="dubPitch" min="0.5" max="1.5" step="0.1" value="1">
+              </label>
+            </div>
+            <p class="hint" id="dubDevHint"></p>
+            <label class="check"><input type="checkbox" id="dubInterrupt"><span>Yeni satır eskisini kessin (kapalıyken çalan bitene kadar beklenir)</span></label>
+            <label class="check"><input type="checkbox" id="dubAlt"><span>Konuşmacıya göre sesleri otomatik değiştir (en az 2 Türkçe ses gerekir)</span></label>
+            <label class="check"><input type="checkbox" id="dubDuck"><span>Dublaj konuşurken oyun sesini kıs (müzik ve efekt de kısılır)</span></label>
+            <div class="place-row">
+              <label>Kısılan oyun sesi <span id="dubDuckVal">40%</span>
+                <input type="range" id="dubDuckPct" min="0" max="100" step="5" value="40">
+              </label>
+              <p class="hint">Yüzde, oyunun o anki ses seviyesine göredir; dublaj bitince eski seviyeye döner. Oyun, varsayılan çıkış cihazından çalmalıdır.</p>
+            </div>
+            <div class="row try">
+              <input id="dubText" aria-label="Seslendirilecek deneme metni" spellcheck="false" value="Fırtına gelmeden köprüye varmalıyız.">
+              <button class="ghost" id="dubTest">Dinle</button>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass fill">
+            <h3>Karakter sesleri</h3>
+            <p class="muted">Son çevirilerde görülen konuşmacılar. Seçilmeyen karakter varsayılan sesle okunur.</p>
+            <div class="kay" id="dubSpeakers"></div>
+          </div>
+          <div class="glass">
+            <h3>Yüklü sesler</h3>
+            <ul class="voices kay" id="dubVoices"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TV -->
+    <section class="page" data-page="tv">
+      <header class="page-head"><h1>TV</h1><p>Çeviriyi evdeki televizyonun tarayıcısında göster. Kurulum yok: TV ile bilgisayar aynı ağda olsun, üç adım yeter.</p></header>
+      <ol class="tv-steps fill">
+        <li class="glass tv-step">
+          <span class="tv-num">1</span>
+          <div><h3>Yayını aç</h3>
+          <p class="muted">Bu bilgisayar evdeki ağdan bağlantı kabul eder. Kafe, okul gibi ortak ağlarda açma.</p>
+          <div class="row"><label class="switch"><input type="checkbox" id="tvOn"><span>TV'ye yayınla</span></label> <span class="pill" id="tvPill">Kapalı</span></div>
+          <p class="try-out err" id="tvErr"></p></div>
+        </li>
+        <li class="glass tv-step">
+          <span class="tv-num">2</span>
+          <div><h3>Ağ izni</h3>
+          <p class="muted">Windows sorarsa yalnız <b>Özel ağ</b> için izin ver. Sormadıysa ve TV bağlanamıyorsa aşağıdaki düğme izni ekler (yönetici onayı ister).</p>
+          <div class="toolbar"><button class="secondary small" id="fwBtn">Güvenlik duvarı iznini ekle</button></div>
+          <p class="hint" id="fwMsg">TV bağlanamıyorsa bu düğme yalnız Özel ağ için, bu uygulamanın portuna izin ekler (yönetici onayı ister).</p></div>
+        </li>
+        <li class="glass tv-step">
+          <span class="tv-num">3</span>
+          <div><h3>TV'de adresi aç</h3>
+          <p class="muted">TV'nin tarayıcısına yaz ya da telefonla QR'ı okut, sonra yer imlerine ekle. Adres gizli anahtar içerir; başkası bilirse çeviriyi görebilir.</p>
+          <ul class="tv-urls" id="tvUrls"><li class="muted">Önce yayını aç.</li></ul>
+          <div class="row"><span class="muted">Anahtar: <b id="tvKey">—</b></span><button class="ghost small" id="tvRotate">Anahtarı yenile</button><button class="ghost small" id="tvQrBtn" title="Adres gizli anahtar içerir; yalnız sen basınca çizilir">QR göster</button></div>
+          <div class="qr-box" id="tvQr" hidden></div></div>
+        </li>
+      </ol>
+      <div class="glass tv-help">
+        <h3>Bağlanmıyor mu?</h3>
+        <ul>
+          <li>TV ile bilgisayar <b>aynı modeme</b> bağlı olmalı (misafir ağı ayrı sayılır).</li>
+          <li>Windows ağ türü <b>Özel</b> olmalı; Ortak ağda bağlantı engellenir.</li>
+          <li>VPN açıksa yerel adresler çalışmayabilir; kapatıp dene.</li>
+          <li>Listede birden çok adres varsa TV'nin ağına uyan (genelde 192.168.x.x) adresi dene.</li>
+        </ul>
+        <p class="hint">TV mağaza uygulamaları (Android TV, LG, Samsung) geliştirici hesabı ve imza ister; tarayıcı sayfası hepsinde çalışır.</p>
+      </div>
+    </section>
+
+    <section class="page" data-page="shortcuts">
+      <header class="page-head"><h1>Kısayollar</h1><p>Oyun öndeyken de çalışır. Bir tuşa tıkla, sonra yeni birleşime bas (Ctrl, Alt ya da Win ile birlikte).</p></header>
+      <div class="glass">
+        <ul class="hotkeys" id="hotkeys"></ul>
+        <div class="toolbar"><button class="ghost small" id="hotkeysReset">Tümünü varsayılana döndür</button></div>
+        <p class="try-out err" id="hotkeyErr"></p>
+      </div>
+    </section>
+
+    <!-- GEÇMİŞ -->
+    <section class="page" data-page="history">
+      <header class="page-head lib-head-row"><div><h1>Geçmiş</h1><p>Ekranda gösterilen son 200 satır, en yeni başta; yeniden başlatınca da saklanır.</p></div><span class="tag" id="histCount">0 satır</span></header>
+      <div class="toolbar">
+        <input type="search" id="histSearch" placeholder="Ara (kaynak, çeviri, konuşmacı)" aria-label="Geçmişte ara">
+        <select id="histSource" aria-label="Kaynağa göre süz"><option value="">Tüm kaynaklar</option></select>
+        <button class="secondary" id="histExport">Dışa aktar (.txt)</button>
+        <button class="secondary" id="histClear">Temizle</button>
+      </div>
+      <p class="hint" id="histEmpty">Henüz gösterilen satır yok.</p>
+      <div class="glass kay fill" id="histList"></div>
+    </section>
+
+    <section class="page" data-page="account">
+      <header class="page-head"><h1>Hesap</h1><p>İsteğe bağlı; Alachemin hesapsız da tam çalışır. Giriş yaparsan kişiselleştirmen hesabına kaydedilir, başka bilgisayarda geri gelir.</p></header>
+
+      <div class="cols acct-cols2">
+      <div class="col">
+      <div class="glass acct-in" id="acctIn" hidden>
+        <div class="acct-head">
+          <span class="acct-avatar" id="acctAvatar" aria-hidden="true"></span>
+          <div><b id="acctName"></b><small class="muted" id="acctUser"></small></div>
+        </div>
+        <p class="muted" id="acctSync"></p>
+        <div class="acct-choice" id="acctChoice" hidden>
+          <p><b>Hesabındaki kişiselleştirme bu bilgisayardakinden farklı.</b> <span id="acctChoiceSub"></span> Hangisi kalsın?</p>
+          <div class="toolbar">
+            <button class="primary small" id="acctPull">Hesaptakini al</button>
+            <button class="secondary small" id="acctPush">Bu bilgisayardakini hesaba yaz</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="secondary small" id="acctSyncNow">Şimdi eşitle</button>
+          <button class="quiet small" id="acctLogout">Çıkış yap</button>
+          <button class="quiet small" id="acctDelete" title="Bu bilgisayardaki ayarlar silinmez">Hesaptaki kişiselleştirmeyi sil</button>
+        </div>
+        <details class="acct-adv">
+          <summary>Hesabı kapat</summary>
+          <p class="hint">Hesap ve hesaptaki kişiselleştirme silinir; bu bilgisayardaki ayarların olduğu gibi kalır. Bu işlem geri alınamaz.</p>
+          <form id="acctCloseForm" class="acct-form">
+            <label class="field"><span>Parolan</span><input id="acctClosePass" type="password" autocomplete="current-password" maxlength="256" required></label>
+            <div class="toolbar"><button class="secondary small" type="submit" id="acctCloseBtn">Hesabımı kapat</button></div>
+          </form>
+        </details>
+      </div>
+
+      <div class="acct-out giris-kart" id="acctOut">
+        <div class="giris-bas"><img src="favicon.ico" alt=""><h2>Hoş geldin</h2><p>Hesabınla giriş yap. İstersen hesapsız da kullanabilirsin.</p></div>
+        <div class="giris-sekme" role="tablist" aria-label="Giriş ya da kayıt">
+          <button id="acctTabLogin" type="button" role="tab" aria-selected="true">Giriş yap</button>
+          <button id="acctTabRegister" type="button" role="tab" aria-selected="false">Kayıt ol</button>
+        </div>
+        <form id="acctLoginForm" autocomplete="on">
+          <label class="giris-alan"><span>Kullanıcı adı</span><input id="acctLUser" name="username" autocomplete="username" maxlength="100" spellcheck="false" required></label>
+          <label class="giris-alan"><span>Parola</span><input id="acctLPass" name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+          <label class="giris-onay"><input type="checkbox" id="acctRemember" checked><span>Beni hatırla</span></label>
+          <button class="giris-dugme" type="submit" id="acctLoginBtn">Giriş yap</button>
+        </form>
+        <form id="acctRegisterForm" autocomplete="on" hidden>
+          <label class="giris-alan"><span>Ad soyad</span><input id="acctRName" name="name" autocomplete="name" maxlength="80" required></label>
+          <label class="giris-alan"><span>Kullanıcı adı <small>Küçük harf, rakam ve . _ - ; Türkçe harf yok</small></span><input id="acctRUser" name="username" autocomplete="username" maxlength="100" spellcheck="false" required></label>
+          <label class="giris-alan"><span>E-posta <small>İsteğe bağlı</small></span><input id="acctREmail" name="email" type="email" autocomplete="email" maxlength="120" spellcheck="false"></label>
+          <label class="giris-alan"><span>Parola <small>En az 12 karakter</small></span><input id="acctRPass" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
+          <label class="giris-alan"><span>Parola (tekrar)</span><input id="acctRPass2" type="password" autocomplete="new-password" maxlength="256" required></label>
+          <label class="giris-onay"><input type="checkbox" id="acctConsent"><span><a href="#" data-go="legal" data-legal="kosullar">Kullanım koşullarını</a> okudum, kabul ediyorum; <a href="#" data-go="legal" data-legal="kvkk">KVKK aydınlatma metnini</a> okudum.</span></label>
+          <button class="giris-dugme" type="submit" id="acctRegisterBtn">Kayıt ol</button>
+        </form>
+        <p class="giris-mesaj" id="acctMsg" role="status" hidden></p>
+        <p class="giris-not">Parolan hiçbir yerde düz saklanmaz. <span id="acctVer"></span></p>
+      </div>
+
+      </div>
+      <div class="col">
+      <div class="glass acct-scope">
+        <div class="acct-cols">
+          <div><h3>Hesaba kaydedilenler</h3><ul class="acct-list ok" id="acctSynced"></ul></div>
+          <div><h3>Kaydedilmeyenler</h3><ul class="acct-list no" id="acctNotSynced"></ul></div>
+        </div>
+      </div>
+      <div class="glass">
+        <h3>Sunucu <small id="acctLight" class="acct-light"></small></h3>
+        <div class="row try"><input id="acctServer" aria-label="Hesap sunucusu adresi" placeholder="http://localhost:49755" spellcheck="false"><button class="secondary" id="acctServerSave">Kaydet</button></div>
+        <p class="hint">Yalnız hesap ve güncelleme içindir; sunucu kapalıyken çeviri tam çalışır. Sunucu bu bilgisayardaysa boş bırak, başka yerdeyse Tailscale adresini yaz: https://ad.ağ.ts.net:49755. Adres değişince oturum kapanır.</p>
+      </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="page" data-page="theme">
+      <header class="page-head"><h1>Tema</h1><p>Renk, açık/koyu ve yoğunluk. Seçim hemen uygulanır ve saklanır.</p></header>
+      <div class="glass">
+        <div class="place-row">
+          <label>Mod<select id="uiTheme"><option value="dark">Koyu</option><option value="light">Açık</option><option value="system">Windows temasını izle</option></select></label>
+          <label>Yoğunluk<select id="uiDensity"><option value="comfortable">Ferah</option><option value="compact">Sıkı</option></select></label>
+        </div>
+        <div class="theme-group">Sokak stili</div>
+        <div class="theme-gallery" id="galleryStreet"></div>
+        <div class="theme-group">Hazır temalar</div>
+        <div class="theme-gallery" id="galleryDeck"></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="report">
+      <header class="page-head"><h1>Hata bildir</h1><p>Rapor masaüstüne kaydedilir ve tarayıcıda GitHub sayfası hazır bir taslakla açılır; okuyup sen gönderirsin. Sayfa herkese açıktır: günlük, oyun metni ve e-postan taslağa konmaz.</p></header>
+      <div class="cols">
+        <div class="glass">
+          <label class="field"><span>Ne tür bir sorun?</span><select id="rpCategory"></select></label>
+          <label class="field"><span>Kısa başlık</span><input id="rpTitle" maxlength="120" placeholder="Örn. Franklin satırı yanlış çevrildi"></label>
+          <label class="field"><span>Ne oldu?</span><textarea id="rpDesc" rows="4" maxlength="4000" placeholder="Gördüğünü anlat."></textarea></label>
+          <div id="rpTextFields">
+            <label class="field"><span>Yanlış metin <small>(ekranda gördüğün çeviri ya da okunan yazı)</small></span><textarea id="rpWrong" rows="2" maxlength="1000"></textarea></label>
+            <label class="field"><span>Doğrusu ne olmalı? <small>(isteğe bağlı)</small></span><textarea id="rpBetter" rows="2" maxlength="1000"></textarea></label>
+          </div>
+        </div>
+        <div class="glass">
+          <label class="field"><span>Nasıl oldu? <small>(adımlar, isteğe bağlı)</small></span><textarea id="rpSteps" rows="3" maxlength="2000" placeholder="1. Oyunu açtım&#10;2. …"></textarea></label>
+          <label class="field"><span>Ne bekliyordun? <small>(isteğe bağlı)</small></span><input id="rpExpected" maxlength="300"></label>
+          <label class="field"><span>Sana ulaşmak için e-posta <small>(isteğe bağlı)</small></span><input id="rpContact" maxlength="120" spellcheck="false"></label>
+          <label class="check"><input type="checkbox" id="rpRecent" checked><span>Son 15 çeviriyi ekle (oyun metni içerir)</span></label>
+          <label class="check"><input type="checkbox" id="rpLog" checked><span>Günlüğün son satırlarını ekle (anahtarlar maskelenir)</span></label>
+          <div class="toolbar"><button class="primary" id="rpSend">Raporu hazırla ve sayfayı aç</button></div>
+          <p class="hint" id="rpResult"></p>
+        </div>
+      </div>
+    </section>
+    <section class="page" data-page="about">
+      <header class="page-head"><h1>Hakkında</h1></header>
+      <div class="cols">
+        <div class="col">
+          <div class="glass">
+            <p><b>Alachemin</b> <span id="aboutVersion"></span></p>
+            <p class="muted">Veri klasörü: <code id="dataFolder"></code></p>
+          </div>
+          <div class="glass" id="usageBar">
+            <h3>Bellek</h3>
+            <p>Kullanılan bellek <b id="usageTotal">—</b> <small class="muted" id="usageSplit"></small></p>
+            <p>Model <b id="usageModel">—</b> <small class="muted" id="usageModelSize"></small></p>
+          </div>
+          <div class="glass">
+            <div class="toolbar"><button class="secondary small" data-copylog>Günlüğü kopyala</button></div>
+            <p class="hint">Son ~300 satır panoya gider; anahtar benzeri değerler maskelenir.</p>
+            <p class="muted">Yayıncı: ALACHEM Biyoteknoloji ve Endüstriyel Ltd. Şti. · Lisans: GNU GPL 3.0 ya da sonrası (kurulum klasöründe <code>LICENSE</code>). Program hiçbir garanti olmadan dağıtılır.</p>
+            <p class="muted">Üçüncü taraf bileşenlerin lisansları kurulum klasöründeki <code>THIRD-PARTY-NOTICES.md</code> dosyasında. Telemetri yok; çeviri yalnız seçtiğin motora, yalnız altyazı metniyle gider.</p>
+            <div class="toolbar"><button class="secondary small" data-go="legal">Gizlilik ve yasal metinler</button></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="glass" id="upBox">
+            <h3>Güncelleme</h3>
+            <p class="hint" id="upState"></p>
+            <div class="up-preview" id="upPreview" hidden>
+              <div class="up-fromto"><span>Kurulu <b id="upFrom"></b></span><span class="up-arrow" aria-hidden="true">→</span><span>Yeni <b id="upTo"></b></span><small id="upSize"></small></div>
+              <div class="up-notes" id="upNotes"></div>
+            </div>
+            <div class="toolbar"><button class="secondary" id="upCheck">Güncellemeleri denetle</button><button class="primary" id="upDownload" hidden>İndir ve kur</button><button class="primary" id="upApply" hidden>Kur ve yeniden başlat</button></div>
+            <label class="check"><input type="checkbox" id="upOnStart"><span>Açılışta denetle (yalnız haber verir, kendiliğinden kurmaz)</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- GİZLİLİK VE YASAL: Alachemin'in yasal metinleri (alachem-yasal.js) -->
+    <section class="page" data-page="legal">
+      <header class="page-head"><h1>Gizlilik ve yasal</h1><p>KVKK aydınlatma metni, gizlilik, kullanım koşulları ve şirket bilgileri.</p></header>
+      <div class="legal-wrap fill">
+        <nav class="legal-tabs" role="tablist" id="legalTabs" aria-label="Yasal metinler"></nav>
+        <article class="legal-text kay" id="legalText" tabindex="0"></article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="fbDialog" class="fb-dialog" aria-labelledby="fbTitle">
+    <form method="dialog" id="fbForm">
+      <header><h2 id="fbTitle">Görüşün</h2><button class="quiet small" value="cancel" formnovalidate aria-label="Kapat">✕</button></header>
+      <p class="muted">Beğendiğin, eksik bulduğun ya da istediğin bir şey var mı? GitHub sayfasında hazır bir taslak açılır; sen gönderirsin. Sayfa herkese açıktır.</p>
+      <div class="fb-kind" role="radiogroup" aria-label="Görüş türü">
+        <label><input type="radio" name="fbKind" value="Beğendim" checked><span>Beğendim</span></label>
+        <label><input type="radio" name="fbKind" value="İstek"><span>İstek</span></label>
+        <label><input type="radio" name="fbKind" value="Eksik"><span>Eksik / sorun</span></label>
+      </div>
+      <label class="field"><span>Mesajın</span><textarea id="fbText" rows="5" maxlength="3000" placeholder="Kısaca yaz…"></textarea></label>
+      <footer><span class="muted" id="fbNote">Ayrıntılı hata raporu için: Ayarlar → Hata bildir</span><button class="primary" id="fbSend" value="default">Taslağı aç</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="wnDialog" class="fb-dialog" aria-labelledby="wnTitle">
+    <form method="dialog">
+      <header><h2 id="wnTitle">Yenilikler</h2><button class="quiet small" value="cancel" aria-label="Kapat">✕</button></header>
+      <p class="muted" id="wnSub"></p>
+      <div class="up-notes" id="wnNotes"></div>
+      <footer><span></span><button class="primary" value="default">Tamam</button></footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="alachem-yasal.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

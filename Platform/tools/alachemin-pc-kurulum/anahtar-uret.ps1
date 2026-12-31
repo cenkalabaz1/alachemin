@@ -1,0 +1,13 @@
+﻿# Güncelleme paketlerini (PC ve Pi) imzalayan anahtar çifti. Bir kez çalıştırılır; var olanın üstüne yazmaz. Yönetici izni istemez.
+#   powershell -ExecutionPolicy Bypass -File tools\alachemin-pc-kurulum\anahtar-uret.ps1 [-Klasor <klasör>]
+# pc-ozel.dpapi : özel anahtar, bu Windows hesabına bağlı şifreli. Yalnız bu hesapta, bu bilgisayarda açılır; paylaşma, depoya ve GitHub'a koyma.
+# pc-acik.pem   : açık anahtar; gizli değildir. İki depoya da kopyalanıp commit edilir:
+#                 program deposunda tools\alachemin-pc-kurulum\pc-acik.pem, sunucu deposunda tools\alachemin-sunucu-kurulum\pc-acik.pem.
+# Bu Windows hesabı silinirse özel anahtar açılamaz: yeni çift üretilir, her bilgisayara yeni setup bir kez elle kurulur.
+param([string]$Klasor = (Join-Path $env:APPDATA 'ALACHEM\Alachemin-Imza'))
+$ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Force $Klasor | Out-Null
+$ozel = Join-Path $Klasor 'pc-ozel.dpapi'; $acik = Join-Path $Klasor 'pc-acik.pem'
+dotnet run --project (Join-Path $PSScriptRoot 'imzala') -c Release -v q -- anahtar $ozel $acik
+if ($LASTEXITCODE -ne 0) { throw 'Anahtar üretilmedi.' }
+Write-Host "Özel anahtar: $ozel`nAçık anahtar: $acik`nSıradaki adım: açık anahtarı program ve sunucu depolarına pc-acik.pem olarak kopyala ve commit et."

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Alachemin.App/Alachemin.App.csproj" />
+    <Project Path="src/Alachemin.Core/Alachemin.Core.csproj" />
+    <Project Path="src/Alachemin.Kur/Alachemin.Kur.csproj" />
+    <Project Path="src/Alachemin.Windows/Alachemin.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Alachemin.Core.Tests/Alachemin.Core.Tests.csproj" />
+    <Project Path="tests/Alachemin.Kur.Tests/Alachemin.Kur.Tests.csproj" />
+  </Folder>
+</Solution>
