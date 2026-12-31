@@ -64,8 +64,6 @@ small { font-size: 13px; }
 .acct-dot { top: 3px; right: 1px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
 .dot.live { background: var(--ok); }
-.srv-light { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
-.srv-light span:last-child { overflow: hidden; text-overflow: ellipsis; }
 /* Başlat / durdur öbür sayfalarda üst çubukta; ana sayfada büyük düğme var. */
 .status-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; min-width: 0; padding: 4px 12px; margin-right: 6px; border-radius: var(--r); cursor: pointer; white-space: nowrap;
   font: inherit; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--hair); }
@@ -263,3 +261,21 @@ html[data-theme=light][data-accent=violet] { --muted: #6b6279; }
 html[data-theme=light][data-accent=neon] { --accent: #00757b; }
 html[data-theme=light] .pill.warn { color: #fff; }
 html[data-theme=light] .primary.danger, html[data-theme=light] button.danger { color: #fff; }
+
+/* Bağlantı ışığı ve Durum penceresi: dört uygulamada aynı. Yeşil daire, sarı üçgen, kırmızı kare: renk tek başına değil. */
+button.isik { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.isik i { width: 11px; height: 11px; border-radius: 50%; background: var(--ok); }
+.isik[data-d=sari] i { width: 14px; height: 12px; border-radius: 0; background: var(--warn); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.isik[data-d=kirmizi] i { border-radius: 2px; background: var(--danger, #ff8589); }
+.isik span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+dialog.durum-pen { position: fixed; inset: var(--y) auto auto var(--x); width: 344px; max-width: none; max-height: calc(100dvh - var(--y) - 12px); margin: 0; padding: 0 18px 18px; overflow: auto; border: 1px solid var(--hair-hi); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); font-size: 14px; }
+dialog.durum-pen::backdrop { background: none; backdrop-filter: none; }
+.durum-pen .durum-bas { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: 0 -18px 14px; padding: 5px 8px 5px 18px; border-bottom: 1px solid var(--hair-hi); }
+.durum-pen h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.durum-pen .durum-kapat { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.durum-pen .durum-kapat svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.durum-pen dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; margin: 0; }
+.durum-pen dt { color: var(--muted); } .durum-pen dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.durum-pen p { margin: 12px 0 0; color: var(--muted); font-size: inherit; line-height: 1.45; }
+.durum-pen .durum-dugme { display: grid; gap: 8px; margin-top: 16px; } .durum-pen .durum-dugme button { width: 100%; min-height: 44px; margin: 0; justify-content: center; }
+@media (max-width: 699px) { dialog.durum-pen { inset: auto 0 0 0; width: 100%; max-height: 92dvh; border-radius: 18px 18px 0 0; padding-bottom: max(18px, env(safe-area-inset-bottom)); } }

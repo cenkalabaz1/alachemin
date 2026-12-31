@@ -2133,6 +2133,30 @@ setInterval(refreshUsage, 5000);
 
 // --- Hesap (isteğe bağlı; yalnız kişiselleştirme hesaba kaydedilir — bkz. AccountService.cs) ---
 let account = null;
+// Durum penceresi: ışığın altında açılır, dört uygulamada aynı. veri() satırları, notları ve düğmeleri verir; ciz() açık pencereyi tazeler.
+const durumPen = { d: null, veri: null,
+  ac(isik, veri) {
+    this.d?.close(); const yap = (ad, sinif, ...ic) => { const n = document.createElement(ad); if (sinif) n.className = sinif; n.append(...ic); return n; };
+    const d = this.d = yap('dialog', 'durum-pen'), kapat = yap('button', 'durum-kapat'), k = isik.getBoundingClientRect(); this.veri = veri; this.yap = yap;
+    kapat.type = 'button'; kapat.setAttribute('aria-label', 'Kapat'); kapat.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; kapat.onclick = () => d.close();
+    d.setAttribute('aria-label', 'Durum'); d.append(yap('div', 'durum-bas', yap('h2', '', 'Durum'), kapat), this.ic = yap('div'), this.alt = yap('div', 'durum-dugme'));
+    d.style.setProperty('--x', Math.max(12, Math.min(k.left, innerWidth - 356)) + 'px'); d.style.setProperty('--y', k.bottom + 8 + 'px');
+    d.addEventListener('close', () => { d.remove(); if (this.d === d) this.d = null; }); d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
+    for (const [yazi, is, ana] of veri().dugme) { const b = yap('button', ana ? 'primary' : 'secondary', yazi); b.type = 'button'; b.onclick = async () => { b.disabled = true; try { await is(d); } finally { b.disabled = false; this.ciz(); } }; this.alt.append(b); }
+    document.body.append(d); this.ciz(); d.showModal();
+  },
+  ciz() {
+    if (!this.d) return; const { yap } = this, v = this.veri(), dl = yap('dl');
+    for (const [ad, deger] of v.satir) dl.append(yap('dt', '', ad), yap('dd', '', deger));
+    this.ic.replaceChildren(dl, ...v.not.filter(Boolean).map(y => yap('p', '', y)));
+  } };
+$("#srvLight").addEventListener("click", (e) => durumPen.ac(e.currentTarget, () => {
+  const a = account || {};
+  return { satir: [["Sunucu", a.online == null ? "Bağlanıyor" : a.online ? "Bağlı" : "Ulaşılamıyor"], ["Hesap", a.loggedIn ? a.user.name || a.user.username : "Giriş yapılmadı"],
+      ["Son eşitleme", a.syncing ? "Eşitleniyor…" : fmtWhen(a.lastSync) || "Henüz yok"], ["Bu bilgisayar", a.device || ""]],
+    not: a.online === false ? ["Sunucu yanıt vermiyor. Açık ve internete bağlı olduğunu denetle.", "Sunucu yalnız hesap içindir; çeviri sunucusuz da çalışır."] : [],
+    dugme: [["Hesap", (d) => { d.close(); openPage("account"); }], ["Yeniden dene", acctPing, true]] };
+}));
 function fmtWhen(v) {
   if (!v) return "";
   const d = new Date(v);
@@ -2176,9 +2200,11 @@ function renderAccount(a) {
   const light = $("#acctLight");
   light.textContent = a.online == null ? "" : a.online ? "● bağlı" : "● yok, uygulama çalışır";
   light.className = "acct-light " + (a.online ? "on" : "off");
-  $("#srvDot").classList.toggle("live", !!a.online);
-  $("#srvText").textContent = a.online == null ? "Sunucu denetleniyor" : a.online ? "Sunucu bağlı" : "Sunucu yok, uygulama çalışır";
-  $("#srvLight").title = a.online ? `Hesap sunucusu bağlı: ${a.server}` : "Hesap sunucusu yalnız hesap içindir; çeviri sunucusuz tam çalışır";
+  const isik = $("#srvLight"), isikYazi = a.online == null ? "Bağlanıyor" : a.online ? "Sunucu bağlı" : "Sunucuya ulaşılamıyor, uygulama çalışır";
+  isik.dataset.d = a.online == null ? "sari" : a.online ? "yesil" : "kirmizi";
+  isik.title = isikYazi;
+  if (isik.lastChild.textContent !== isikYazi) isik.lastChild.textContent = isikYazi;
+  durumPen.ciz();
   const srv = $("#acctServer");
   if (document.activeElement !== srv) srv.value = a.customServer ? a.server : "";
 }
