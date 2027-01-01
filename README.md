@@ -1,48 +1,63 @@
-<p align="center"><img src="gorseller/ikon.png" width="96" alt="Alachemin simgesi"></p>
-<h1 align="center">Alachemin</h1>
-<p align="center">Oyundaki İngilizce altyazıyı Türkçeye çeviren Windows programı.<br>Sürüm <b>1.0.5</b> · <a href="../../releases/latest">İndir</a></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gorseller/afis-koyu.jpg">
+  <img src="gorseller/afis-acik.jpg" alt="Alachemin: oyundaki İngilizce altyazıyı Türkçeye çevirir" width="100%">
+</picture>
+<p align="center"><a href="../../releases/latest"><b>Son sürümü indir</b></a> · <a href="#kurulum">Kurulum</a> · <a href="../../releases">Bütün sürümler</a></p>
 
-![Altyazı görünümü ayarları](gorseller/altyazi.jpg)
+Oyun penceresindeki İngilizce altyazıyı okuyup Türkçesini gösteren Windows programı. Hesapsız ve sunucusuz tam çalışır.
 
-## Neler yapar
+## Ekranlar
 
-- Seçilen pencereden altyazıyı okur: PS5 Remote Play, Xbox uygulaması, OBS önizlemesi ya da başka bir pencere.
-- Çeviriyi oyunun üstünde, OBS'te ve evdeki TV'nin tarayıcısında gösterir. İstenirse sesli okur (deneysel).
-- Çeviri motoru seçilir: çevrimdışı model, yerel Ollama ya da LM Studio, DeepL, Gemini, Claude.
-- Her oyunun kendi görünümü, altyazı alanı ve sözlüğü olur.
-- Hesap isteğe bağlıdır; giriş yapılırsa yalnız görünüm ve oyun ayarları hesaba kaydedilir.
+<table><tr>
+<td width="50%" valign="top"><img src="gorseller/ana-sayfa.jpg" alt="Ana sayfa" width="100%"><br><b>Ana sayfa.</b> Oyunun görüntüsü, son çeviri ve gecikme. Hazırlıkta eksik adım varsa burada görünür.</td>
+<td width="50%" valign="top"><img src="gorseller/kaynak.jpg" alt="Görüntü kaynağı" width="100%"><br><b>Görüntü kaynağı.</b> Pencereyi seç, altyazının çıktığı yeri fareyle işaretle.</td>
+</tr></table>
 
-**Ana sayfa**
+<table><tr>
+<td width="50%" valign="top"><img src="gorseller/altyazi.jpg" alt="Altyazı" width="100%"><br><b>Altyazı.</b> Yazı tipi, kutu, kontur, konuşmacı adı ve ekranda kalma süresi.</td>
+<td width="50%" valign="top"><img src="gorseller/ceviri.jpg" alt="Çeviri" width="100%"><br><b>Çeviri.</b> İnternetsiz model ya da kendi anahtarınla bir servis.</td>
+</tr></table>
 
-![Ana sayfa](gorseller/ana-sayfa.jpg)
+<sub>Görsellerdeki oyunlar ve sahne örnek çizimdir.</sub>
 
-Görsellerdeki oyunlar örnektir.
+## Özellikler
 
-API anahtarları Windows'ta şifreli saklanır. Ayarlar, sözlükler ve geçmiş `%LOCALAPPDATA%\Alachemin` klasöründedir.
+| | |
+|---|---|
+| **Kaynak** | PS5 Remote Play, Xbox uygulaması, OBS önizlemesi ya da başka bir pencere |
+| **Nerede görünür** | Oyunun üstünde, OBS'te ve evdeki TV'nin tarayıcısında; istenirse sesli okur (deneysel) |
+| **Çeviri motoru** | Çevrimdışı model, yerel Ollama ya da LM Studio, DeepL, Gemini, Claude |
+| **Oyuna göre ayar** | Her oyunun kendi görünümü, altyazı alanı ve sözlüğü olur |
+| **Gizlilik** | API anahtarları Windows'ta şifreli saklanır; ayarlar, sözlükler ve geçmiş `%LOCALAPPDATA%\Alachemin` klasöründedir |
+| **Hesap** | İsteğe bağlıdır; giriş yapılırsa yalnız görünüm ve oyun ayarları hesaba kaydedilir |
+
+## Nasıl çalışır
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="gorseller/sema-koyu.png">
+  <img src="gorseller/sema-acik.png" alt="Oyun penceresinden okunan yazı çeviri motorundan geçer, oyunun üstünde, OBS’te ya da TV’de görünür" width="100%">
+</picture>
 
 ## Kurulum
 
-Kurulum: `Alachemin-Kur-1.0.5.exe` ([Releases](../../releases/latest)).
+1. [Son sürümden](../../releases/latest) `Alachemin-Kur-<sürüm>.exe` dosyasını indir, çalıştır. Yönetici izni istemez, .NET kurmak gerekmez.
+2. Görüntü kaynağını seç, altyazı alanını işaretle.
+3. Çeviri motorunu ayarla ve **Başlat**'a bas. Çevrimdışı model pakette yoktur, programın içinden indirilir.
 
-1. Dosyayı çalıştır. Yönetici izni istemez, .NET kurmak gerekmez.
-2. Görüntü kaynağını seç, altyazı alanını işaretle, çeviri motorunu ayarla ve **Başlat**'a bas.
+**Gerekenler:** Windows 10 2004 ya da sonrası (64 bit). Yazı okuma için Windows'un İngilizce dil paketi, sesli okuma için Türkçe konuşma sesi.
+
+Yeni sürüm bu sayfadan gelir; program üst çubuktaki **Sürüm** düğmesinde gösterir. "İndir ve kur" denmeden kurulmaz. İmzası doğru olmayan ya da daha eski paket kabul edilmez. 1.0.1 ve öncesinden geçerken yeni setup'ı bir kez elle çalıştır; ayarların yerinde kalır.
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `Alachemin-Kur-1.0.5.exe` | Program |
-| `pc.json`, `Alachemin-PC-1.0.5.tar` | İmzalı güncelleme bilgisi; kurulu program kendisi kullanır |
+| `Alachemin-Kur-<sürüm>.exe` | Program |
+| `pc.json`, `Alachemin-PC-<sürüm>.tar` | İmzalı güncelleme bilgisi; kurulu program kendisi kullanır |
 | `KURULUM.txt` | Kısa kurulum anlatımı |
 | `SHA256SUMS.txt` | İnen dosyaların doğruluğunu denetlemek için |
 
-Program hesapsız ve sunucusuz tam çalışır. Kendi Alachemin sunucusu olan, adresini **Ayarlar → Hesap → Sunucu** alanına yazıp görünümünü bilgisayarları arasında taşıyabilir.
+> Setup Windows yayımcı imzası taşımaz; Windows "tanınmayan yayımcı" uyarısı gösterebilir. İnen dosya `SHA256SUMS.txt` ile denetlenebilir.
 
-**Güncelleme:** Program yeni sürümü bu sayfadan kendisi görür, üst çubuktaki **Sürüm** düğmesinde yazar. "İndir ve kur" denmeden kurulmaz; imzası doğru olmayan ya da eski sürüm kabul edilmez.
-
-**1.0.1 ve öncesinden geçiş:** yeni setup'ı bir kez elle çalıştır; ayarların yerinde kalır.
-
-Windows 10 2004 ya da sonrası gerekir. Yazı okuma için Windows'un İngilizce dil paketi, sesli okuma için Türkçe konuşma sesi kurulu olmalıdır. Çevrimdışı model pakette yoktur, programın içinden indirilir.
-
-Kurulum dosyalarında Windows yayımcı imzası yoktur; Windows "tanınmayan yayımcı" uyarısı gösterebilir.
+Kendi Alachemin sunucusu olan, adresini **Ayarlar → Hesap → Sunucu** alanına yazıp görünümünü bilgisayarları arasında taşıyabilir.
 
 ## Kaynak kod
 
@@ -57,18 +72,24 @@ Kurulum dosyalarında Windows yayımcı imzası yoktur; Windows "tanınmayan yay
 
 Derlemek için .NET 10 SDK gerekir: `dotnet build Platform/src/Alachemin/Alachemin.slnx`
 
-Alachemin GPL-3.0-or-later ile lisanslıdır: [lisans](Platform/src/Alachemin/LICENSE), [üçüncü taraf bileşenler](Platform/src/Alachemin/THIRD-PARTY-NOTICES.md).
+<details><summary>Yeni sürüm çıkarma</summary>
 
-## Yeni sürüm çıkarma
-
-1. `Platform/src/Alachemin/Directory.Build.props` içindeki `Version` artırılır; `surum-notlari/<sürüm>.md` yazılır, `KURULUM.txt` ve bu sayfa güncellenir.
-2. `v1.0.5` biçiminde etiket konur. GitHub Actions testleri çalıştırır, setup'ı ve `SHA256SUMS.txt`'i **taslak** Release'e koyar.
+1. `Platform/src/Alachemin/Directory.Build.props` içindeki `Version` artırılır; `surum-notlari/<sürüm>.md` yazılır, `KURULUM.txt` güncellenir.
+2. `v<sürüm>` biçiminde etiket konur. GitHub Actions testleri çalıştırır, setup'ı ve `SHA256SUMS.txt`'i **taslak** Release'e koyar.
 3. İndirilen dosyalar imza anahtarının bulunduğu bilgisayarda imzalanır:
    `powershell -ExecutionPolicy Bypass -File Platform\tools\alachemin-pc-kurulum\imzala.ps1 -Klasor <klasör> -Surum <sürüm> -Notlar surum-notlari\<sürüm>.md`
 4. `pc.json`, `Alachemin-PC-<sürüm>.tar` ve yeni `SHA256SUMS.txt` Release'e konur, taslak yayımlanır.
 
 İmzalama anahtarı GitHub'a konmaz. Açık anahtar `Platform/tools/alachemin-pc-kurulum/pc-acik.pem` dosyasıdır; yoksa sürüm üretilmez.
 
-## Buraya konmaz
+Depoya konmaz: parola, API anahtarı, imzalama anahtarı, oyunlardan kaydedilmiş metin, çeviri geçmişi, indirilen modeller ve veritabanı yedeği.
 
-Parola, API anahtarı, imzalama anahtarı, oyunlardan kaydedilmiş metin, çeviri geçmişi, indirilen modeller ve veritabanı yedeği.
+</details>
+
+## Ailenin öbür programları
+
+[BrickLab](../../../bricklab): stok ve fiyat listesi · [MissingBrick](../../../missingbrick): talimattan parça listesi, eksik takibi · [TabletDeck](../../../tabletdeck): PC kontrol paneli, iPad
+
+## Lisans
+
+GPL-3.0-or-later: [lisans](Platform/src/Alachemin/LICENSE), [üçüncü taraf bileşenler](Platform/src/Alachemin/THIRD-PARTY-NOTICES.md)
