@@ -11,6 +11,13 @@ namespace Alachemin.Core.Tests;
 public class AccountTests
 {
     [Fact]
+    public void Own_server_comes_only_from_the_tailscale_card()
+    {
+        Assert.Equal("https://alachemin.ag1.ts.net/", AccountClient.OwnServer([("Intel Wi-Fi", "kotu.ts.net"), ("Tailscale Tunnel", "Ag1.ts.net")])?.ToString());
+        foreach (var k in new[] { ("Intel Wi-Fi", "kotu.ts.net"), ("Tailscale Tunnel", ""), ("Tailscale Tunnel", "ev.local") }) Assert.Null(AccountClient.OwnServer([k]));
+    }
+
+    [Fact]
     public void Extract_keeps_only_personalisation()
     {
         var s = new AppSettings

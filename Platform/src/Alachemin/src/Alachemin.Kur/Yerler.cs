@@ -20,7 +20,27 @@ sealed record Yerler(string Program, string Veri, string Masaustu, string Baslat
     public string Kaldirici => Path.Combine(Program, KaldiriciAdi);
 
     static string? Ortam(string ad) => Environment.GetEnvironmentVariable(ad) is { Length: > 0 } d ? d : null;
+    /// <summary>Kurulu program hangi klasördeyse orası (kullanıcı seçmiş olabilir); kurulu değilse varsayılan.</summary>
     public static Yerler Varsayilan()
+    {
+        return Kayitli(Ilk());
+    }
+
+    public static Yerler Kayitli(Yerler y)
+    {
+        using var kok = y.KayitAc(); using var k = kok.OpenSubKey(KaldirYolu);
+        return k?.GetValue("InstallLocation") is string { Length: > 0 } p && (File.Exists(Path.Combine(p, ExeAdi)) || File.Exists(Path.Combine(p + ".eski", ExeAdi))) ? y with { Program = p } : y;
+    }
+
+    /// <summary>Kullanıcının seçtiği yer. Ayarların durduğu klasör ve onun içi olmaz: kaldırınca ayarlar da giderdi.</summary>
+    public Yerler Sec(string secilen)
+    {
+        var k = KlasorKurali.Uygula(secilen, "Alachemin", ExeAdi); var v = Path.GetFullPath(Veri).TrimEnd('\\') + "\\";
+        if ((k + "\\").StartsWith(v, StringComparison.OrdinalIgnoreCase) || v.StartsWith(k + "\\", StringComparison.OrdinalIgnoreCase)) throw new KurHatasi("Alachemin'in ayarları bu klasörde durur:\n" + v + "\n\nBaşka bir klasör seç.");
+        return this with { Program = k };
+    }
+
+    static Yerler Ilk()
     {
         if (Ortam("ALACHEMIN_KUR_KOK") is { } kok)
         {

@@ -8,9 +8,8 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Windows.Forms;
 using Alachemin.Core.Update;
-
-[assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
 
 namespace Alachemin.Kur;
 
@@ -22,7 +21,7 @@ static class Program
     [STAThread]
     static int Main(string[] arg)
     {
-        AttachConsole(-1);
+        AttachConsole(-1); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true });
         Console.SetError(new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(false)) { AutoFlush = true });
         bool sessiz = arg.Contains("--sessiz"), guncelle = arg.Contains("--guncelle");
@@ -31,9 +30,9 @@ static class Program
         {
             if (arg.Contains("--kaldir"))
             {
-                if (!sessiz && Diyalog.Sor("Alachemin kaldırılsın mı?", "Ayarların, sözlüklerin ve indirdiğin modeller durur:\n" + yer.Veri, ["Kaldır", "Vazgeç"]).Dugme != 0) return 1;
+                if (!sessiz && MessageBox.Show("Alachemin kaldırılsın mı?\n\nAyarların, sözlüklerin ve indirdiğin modeller durur:\n" + yer.Veri, "Alachemin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
                 k.Kaldir(); Console.WriteLine("Alachemin kaldırıldı. Ayarlar duruyor: " + yer.Veri);
-                if (!sessiz) Diyalog.Sor("Alachemin kaldırıldı", "Ayarların duruyor.", ["Kapat"]);
+                if (!sessiz) MessageBox.Show("Alachemin kaldırıldı. Ayarların duruyor.", "Alachemin");
                 k.KendiniSil(); // pencere uzun süre açık durduysa ilk silme bu dosyayı bekleyip bırakmıştır
                 return 0;
             }
@@ -42,14 +41,10 @@ static class Program
             if (sessiz) k.Kur(zip, Surum, masaustu);
             else
             {
-                var eski = k.KuruluSurum;
-                var s = Diyalog.Sor(yeni ? $"Alachemin {Surum} kurulsun mu?" : $"Alachemin {Surum} sürümüne güncellensin mi?",
-                    (yeni ? "" : $"Kurulu sürüm: {eski ?? "bilinmiyor"}. Ayarların durur.\n") + (k.Acik ? "Alachemin açık; kurarken kapatılır.\n" : "") + "Yalnız senin Windows hesabına kurulur, yönetici izni istenmez.\n\nKlasör: " + yer.Program,
-                    [yeni ? "Kur" : "Güncelle", "Vazgeç"], "Masaüstüne kısayol koy", masaustu);
-                if (s.Dugme != 0) return 1;
-                Diyalog.Bekle("Alachemin kuruluyor", "Dosyalar kopyalanıyor.", () => k.Kur(zip, Surum, s.Onay));
-                s = Diyalog.Sor($"Alachemin {Surum} kuruldu", "Başlat menüsünden açabilirsin.", ["Son"], "Alachemin'i şimdi aç", true);
-                if (s.Onay) Ac(yer);
+                using var p = new Sihirbaz(Surum, yeni ? null : k.KuruluSurum ?? "?", yer.Program, zip.Length >> 20, masaustu, true,
+                    s => { yer = yer.Sec(s); k = new Kurulum(yer); return yer.Program; }, (kisayol, _) => { using var z = Assembly.GetExecutingAssembly().GetManifestResourceStream("program.zip"); k.Kur(z, Surum, kisayol); });
+                Application.Run(p); if (!p.Kuruldu) return 1;
+                if (p.AcIstendi) Ac(yer);
             }
             Console.WriteLine($"Alachemin {Surum} kuruldu: {yer.Program}");
             if (guncelle) Ac(yer);
@@ -65,7 +60,7 @@ static class Program
                 catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
                 if (k.Kurulu && !k.Acik) Ac(yer);
             }
-            else if (!sessiz) Diyalog.Sor(arg.Contains("--kaldir") ? "Kaldırılamadı" : "Kurulamadı", ileti, ["Kapat"]);
+            else if (!sessiz) MessageBox.Show(ileti, arg.Contains("--kaldir") ? "Kaldırılamadı" : "Kurulamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return (e as KurHatasi)?.Kod ?? 1;
         }
     }

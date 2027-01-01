@@ -1,6 +1,6 @@
 <p align="center"><img src="gorseller/ikon.png" width="96" alt="Alachemin simgesi"></p>
 <h1 align="center">Alachemin</h1>
-<p align="center">Oyundaki İngilizce altyazıyı Türkçeye çeviren Windows programı.<br>Sürüm <b>1.0.4</b> · <a href="../../releases/latest">İndir</a></p>
+<p align="center">Oyundaki İngilizce altyazıyı Türkçeye çeviren Windows programı.<br>Sürüm <b>1.0.5</b> · <a href="../../releases/latest">İndir</a></p>
 
 ![Altyazı görünümü ayarları](gorseller/altyazi.jpg)
 
@@ -22,15 +22,15 @@ API anahtarları Windows'ta şifreli saklanır. Ayarlar, sözlükler ve geçmiş
 
 ## Kurulum
 
-Kurulum: `Alachemin-Kur-1.0.4.exe` ([Releases](../../releases/latest)).
+Kurulum: `Alachemin-Kur-1.0.5.exe` ([Releases](../../releases/latest)).
 
 1. Dosyayı çalıştır. Yönetici izni istemez, .NET kurmak gerekmez.
 2. Görüntü kaynağını seç, altyazı alanını işaretle, çeviri motorunu ayarla ve **Başlat**'a bas.
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `Alachemin-Kur-1.0.4.exe` | Program |
-| `pc.json`, `Alachemin-PC-1.0.4.tar` | İmzalı güncelleme bilgisi; kurulu program kendisi kullanır |
+| `Alachemin-Kur-1.0.5.exe` | Program |
+| `pc.json`, `Alachemin-PC-1.0.5.tar` | İmzalı güncelleme bilgisi; kurulu program kendisi kullanır |
 | `KURULUM.txt` | Kısa kurulum anlatımı |
 | `SHA256SUMS.txt` | İnen dosyaların doğruluğunu denetlemek için |
 
@@ -62,7 +62,7 @@ Alachemin GPL-3.0-or-later ile lisanslıdır: [lisans](Platform/src/Alachemin/LI
 ## Yeni sürüm çıkarma
 
 1. `Platform/src/Alachemin/Directory.Build.props` içindeki `Version` artırılır; `surum-notlari/<sürüm>.md` yazılır, `KURULUM.txt` ve bu sayfa güncellenir.
-2. `v1.0.4` biçiminde etiket konur. GitHub Actions testleri çalıştırır, setup'ı ve `SHA256SUMS.txt`'i **taslak** Release'e koyar.
+2. `v1.0.5` biçiminde etiket konur. GitHub Actions testleri çalıştırır, setup'ı ve `SHA256SUMS.txt`'i **taslak** Release'e koyar.
 3. İndirilen dosyalar imza anahtarının bulunduğu bilgisayarda imzalanır:
    `powershell -ExecutionPolicy Bypass -File Platform\tools\alachemin-pc-kurulum\imzala.ps1 -Klasor <klasör> -Surum <sürüm> -Notlar surum-notlari\<sürüm>.md`
 4. `pc.json`, `Alachemin-PC-<sürüm>.tar` ve yeni `SHA256SUMS.txt` Release'e konur, taslak yayımlanır.

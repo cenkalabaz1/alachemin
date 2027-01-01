@@ -51,7 +51,7 @@ public sealed class AccountService : IDisposable
     public bool LoggedIn => _client.Session is not null && _state.Username is not null;
 
     private AccountClient NewClient() =>
-        new(AppServices.ServerHttp, AccountClient.ParseServer(_app.Settings.AccountServer.Length > 0 ? _app.Settings.AccountServer : _state.Server) ?? AccountClient.DefaultServer);
+        new(AppServices.ServerHttp, (_app.Settings.AccountServer.Length > 0 ? AccountClient.ParseServer(_app.Settings.AccountServer) : _state.Server is { Length: > 0 } s ? AccountClient.ParseServer(s) : AccountClient.OwnServer()) ?? AccountClient.DefaultServer);
 
     /// <summary>Kullanılan sunucu. Adres ayarlanmamışsa ve önceki sürümle giriş yapılmışsa giriş yapılan sunucu kalır.</summary>
     public Uri Server => _client.Server;
@@ -79,6 +79,8 @@ public sealed class AccountService : IDisposable
     /// <summary>Bağlantı ışığı: sunucu yanıt veriyor mu. Kapalıyken açıldıysa girişli hesap kendiliğinden yeniden eşitlenir.</summary>
     public async Task<object> PingAsync()
     {
+        // Tailscale program açıldıktan sonra bağlandıysa kendi sunucumuz şimdi bulunur
+        if (!LoggedIn && _client.Server == AccountClient.DefaultServer && NewClient() is var own && own.Server != _client.Server) _client = own;
         var client = _client;
         var online = await client.PingAsync();
         if (client != _client) return Status();
@@ -182,7 +184,7 @@ public sealed class AccountService : IDisposable
         return Status();
     }
 
-    /// <summary>Sunucu adresini değiştirir (boş = bu bilgisayar). Oturum kapanır.</summary>
+    /// <summary>Sunucu adresini değiştirir (boş = kendi sunucumuz). Oturum kapanır.</summary>
     public async Task<object> SetServerAsync(string? text)
     {
         if (!string.IsNullOrWhiteSpace(text) && AccountClient.ParseNewServer(text) is null)

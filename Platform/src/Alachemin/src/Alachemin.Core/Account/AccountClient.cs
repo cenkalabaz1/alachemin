@@ -26,6 +26,13 @@ public sealed class AccountClient(HttpClient http, Uri server)
     public const string LegalVersion = "2026-12-06";
     public static readonly Uri DefaultServer = new("http://127.0.0.1:49755/");
 
+    /// <summary>Kendi sunucumuz: bağlı Tailscale ağındaki "alachemin" servisi. Ağın adı koda yazılmaz, Tailscale kartından okunur; başka kartın söylediği ada güvenilmez. Yoksa null.</summary>
+    public static Uri? OwnServer() => OwnServer(System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+        .Where(k => k.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up).Select(k => (k.Description, k.GetIPProperties().DnsSuffix)));
+    public static Uri? OwnServer(IEnumerable<(string Card, string Suffix)> cards) =>
+        cards.FirstOrDefault(c => c.Card.StartsWith("Tailscale", StringComparison.OrdinalIgnoreCase) && c.Suffix.EndsWith(".ts.net", StringComparison.OrdinalIgnoreCase)).Suffix is { } s
+            ? ParseNewServer("https://alachemin." + s.ToLowerInvariant()) : null;
+
     public Uri Server { get; } = server;
     /// <summary>Oturum anahtarı (null = girişsiz).</summary>
     public string? Session

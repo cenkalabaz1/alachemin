@@ -21,13 +21,17 @@ function Yayinla([string]$proje, [string]$hedef, [string[]]$ek) {
   dotnet publish (Join-Path $kaynak "src\$proje") -c Release -r win-x64 --self-contained true "-p:Version=$Surum" -p:DebugType=none -o $hedef --nologo -v q @ek
   if ($LASTEXITCODE -ne 0) { throw "Yayın derlemesi başarısız: $proje" }
 }
+function Kurucu([string]$hedef, [string[]]$ek) {
+  dotnet build (Join-Path $kaynak 'src\Alachemin.Kur') -c Release -o $hedef "-p:Version=$Surum" --nologo -v q @ek | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw 'Kurucu derlenmedi.' }
+  Join-Path $hedef 'Alachemin.Kur.exe'
+}
 try {
   New-Item -ItemType Directory $gecici | Out-Null
   if ($Yayin) { Copy-Item -LiteralPath $Yayin $program -Recurse } else {
     Yayinla 'Alachemin.App' $program @("-p:AlacheminAcikAnahtar=$acik")
-    # Kaldırıcı programın yanında durur ve onun .NET'ini kullanır
-    $k = Join-Path $gecici 'kaldirici'; Yayinla 'Alachemin.Kur' $k @()
-    foreach ($x in 'exe', 'dll', 'deps.json', 'runtimeconfig.json') { Copy-Item (Join-Path $k "Alachemin.Kur.$x") $program }
+    # Kaldırıcı programın yanında durur; Windows'un kendi .NET Framework'ünü kullanır
+    Copy-Item (Kurucu (Join-Path $gecici 'kaldirici') @()) $program
     foreach ($x in 'LICENSE', 'THIRD-PARTY-NOTICES.md') { Copy-Item (Join-Path $kaynak $x) $program }
   }
   if ($f = Get-ChildItem $program -Recurse -File | Where-Object { $_.Name -match '\.(sql|env|db|sqlite|log|dump|age|key|bak|pfx|p12|pem|dpapi|pdb|lib)$|^Npgsql|AlacheminHesap|^postgres|pgpass|^appsettings|TEST-HESAP' }) { throw "Setup'ta olmaması gereken dosya: $($f.Name -join ', ')" }
@@ -35,8 +39,7 @@ try {
   # Sıkıştırılmaz: exe'nin içi açıkça görülsün
   Add-Type -AssemblyName System.IO.Compression.FileSystem; $zip = Join-Path $gecici 'program.zip'
   [IO.Compression.ZipFile]::CreateFromDirectory($program, $zip, [IO.Compression.CompressionLevel]::NoCompression, $false)
-  $s = Join-Path $gecici 'setup'; Yayinla 'Alachemin.Kur' $s @('-p:PublishSingleFile=true', "-p:ProgramYuku=$zip")
-  $dosya = @(Get-ChildItem $s -Recurse -File); if ($dosya.Count -ne 1) { throw "Tek dosya bekleniyordu: $($dosya.Name -join ', ')" }
-  $exe = Join-Path $Cikti "Alachemin-Kur-$Surum.exe"; Move-Item -LiteralPath $dosya[0].FullName $exe -Force
+  $s = Kurucu (Join-Path $gecici 'setup') @("-p:ProgramYuku=$zip"); if ((Get-Item -LiteralPath $s).Length -lt (Get-Item -LiteralPath $zip).Length) { throw 'Setup eksik üretildi.' }
+  $exe = Join-Path $Cikti "Alachemin-Kur-$Surum.exe"; Move-Item -LiteralPath $s $exe -Force
 } finally { if (Test-Path -LiteralPath $gecici) { Remove-Item -LiteralPath $gecici -Recurse -Force } }
 Write-Host ("Hazır: {0} ({1} MB)`nSHA-256: {2}" -f $exe, [math]::Round((Get-Item -LiteralPath $exe).Length / 1MB, 1), (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant())

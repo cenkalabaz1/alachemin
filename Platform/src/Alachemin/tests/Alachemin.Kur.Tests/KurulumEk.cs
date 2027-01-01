@@ -37,6 +37,17 @@ public sealed class KurulumEk : IDisposable
     }
 
     [Fact]
+    public void Chosen_folder_is_checked_and_remembered()
+    {
+        Assert.Contains("ayarları", Assert.Throws<KurHatasi>(() => _yer.Sec(Path.Combine(_root, "Veri"))).Message);
+        var dolu = Path.Combine(_root, "dolu", "Alachemin"); Directory.CreateDirectory(dolu); File.WriteAllText(Path.Combine(dolu, "benim.txt"), "x");
+        Assert.Contains("başka dosyalar", Assert.Throws<KurHatasi>(() => _yer.Sec(Path.Combine(_root, "dolu"))).Message);
+        var y = _yer.Sec(Path.Combine(_root, "yeni yer")); Assert.Equal(Path.Combine(_root, "yeni yer", "Alachemin"), y.Program);
+        var k = new Kurulum(y); k.Kur(Zip("bir"), "1.0.1", false); Assert.Equal(y.Program, Yerler.Kayitli(_yer).Program);
+        k.Kaldir(); Assert.False(Directory.Exists(y.Program)); Assert.Equal(_yer.Program, Yerler.Kayitli(_yer).Program);
+    }
+
+    [Fact]
     public void Empty_program_folder_does_not_block_recovery()
     {
         _k.Kur(Zip("bir"), "1.0.1", false);

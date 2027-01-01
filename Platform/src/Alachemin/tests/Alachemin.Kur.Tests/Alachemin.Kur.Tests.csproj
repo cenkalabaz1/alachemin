@@ -4,12 +4,14 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <IsPackable>false</IsPackable>
+    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
     <Using Include="Xunit" />
-    <ProjectReference Include="..\..\src\Alachemin.Kur\Alachemin.Kur.csproj" />
+    <!-- Setup .NET Framework 4.8'dir; kurma kodu burada kaynak olarak bağlanıp denenir -->
+    <Compile Include="..\..\src\Alachemin.Kur\Yerler.cs;..\..\src\Alachemin.Kur\Kurulum.cs;..\..\src\Alachemin.Kur\Sihirbaz.cs;..\..\src\Alachemin.Core\Update\InstallSignals.cs" LinkBase="Kur" />
   </ItemGroup>
 </Project>
