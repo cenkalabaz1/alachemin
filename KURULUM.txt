@@ -1,6 +1,6 @@
-Alachemin 1.0.3
+Alachemin 1.0.4
 
-1. Alachemin-Kur-1.0.3.exe dosyasını çalıştır. Yönetici izni istemez.
+1. Alachemin-Kur-1.0.4.exe dosyasını çalıştır. Yönetici izni istemez.
 2. Masaüstündeki Alachemin'i aç.
 
 Gerekenler:

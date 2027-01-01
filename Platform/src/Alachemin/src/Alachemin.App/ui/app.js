@@ -1982,24 +1982,24 @@ function setChip(kind, text, sub, title) {
   const c = $("#upChip");
   c.className = "bar-link update-chip " + kind;
   $("#upChipText").textContent = text;
-  $("#upChipSub").textContent = sub;
-  c.title = (title || sub) + " — tıklayınca güncelleme bölümü açılır";
+  $("#upChipSub").textContent = sub; $("#upChipSub").hidden = !sub;
+  c.title = title + " — tıklayınca güncelleme bölümü açılır";
 }
 async function checkUpdateChip() {
   let u;
   try { u = await call("update.info"); } catch { return; }
   const ver = `Sürüm ${u.version}`;
   $("#acctVer").textContent = ver;
-  if (!u.enabled) { setChip("off", ver, "kurulu", "Bu kopyada güncelleme kapalı"); return; }
-  if (!u.checkOnStart && !u.ready) { setChip("off", ver, "kurulu", "Kendiliğinden denetleme kapalı"); return; }
-  setChip("busy", ver, "denetleniyor…");
+  if (!u.enabled) { setChip("off", ver, "", "Bu kopyada güncelleme kapalı"); return; }
+  if (!u.checkOnStart && !u.ready) { setChip("off", ver, "", "Kendiliğinden denetleme kapalı"); return; }
+  setChip("busy", ver, "", "Denetleniyor");
   try { u = await call("update.check"); }
-  catch (err) { setChip("off", ver, "kurulu", "Güncelleme denetlenemedi: " + err.message); return; }   // sunucusuz kullanım olağandır
+  catch (err) { setChip("off", ver, "", "Güncelleme denetlenemedi: " + err.message); return; }   // sunucusuz kullanım olağandır
   renderUpdate(u);
   const at = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-  if (u.ready) setChip("new", `${u.ready} hazır`, "kurmak için tıkla");
-  else if (u.offered) setChip("new", `Yeni sürüm ${u.offered.version}`, "indir ve kur");
-  else setChip("ok", ver, "güncel", `Güncel sürüm (son denetim ${at})`);
+  if (u.ready) setChip("new", "Güncelleme", "hazır", `Sürüm ${u.ready} indi, kurulmaya hazır`);
+  else if (u.offered) setChip("new", "Güncelleme", "", `Yeni sürüm ${u.offered.version}`);
+  else setChip("ok", "Güncel", "", `${ver}, son denetim ${at}`);
 }
 $("#upChip").addEventListener("click", () => {
   openPage("about");
