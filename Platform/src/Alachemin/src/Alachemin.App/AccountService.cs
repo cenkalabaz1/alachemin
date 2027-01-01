@@ -121,6 +121,21 @@ public sealed class AccountService : IDisposable
         return new { status, state = Status() };
     }
 
+    /// <summary>Şifremi unuttum: istek yöneticiye gider; kod ve şifre saklanmaz.</summary>
+    public async Task<object> ForgotAsync(string username)
+    {
+        if (string.IsNullOrWhiteSpace(username)) throw new ArgumentException("Kullanıcı adı gerekli.");
+        await _client.RequestResetAsync(username.Trim());
+        return Status();
+    }
+
+    public async Task<object> ResetAsync(string username, string code, string password)
+    {
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(code) || string.IsNullOrEmpty(password)) throw new ArgumentException("Kullanıcı adı, kod ve yeni şifre gerekli.");
+        await _client.ResetPasswordAsync(username.Trim(), code.Trim(), password);
+        return Status();
+    }
+
     private async Task AfterLoginAsync(bool keepSignedIn)
     {
         // Hatırla seçilmediyse anahtar yalnız bellekte kalır (önceki kayıtlı anahtar da silinir).

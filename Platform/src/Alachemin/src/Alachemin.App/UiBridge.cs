@@ -183,6 +183,8 @@ public sealed partial class UiBridge
         "account.login" => Box(_services.Account.LoginAsync(Str(payload, "username"), Str(payload, "password"), payload?["remember"]?.GetValue<bool>() != false)),
         "account.register" => Box(_services.Account.RegisterAsync(Str(payload, "username"), Str(payload, "name"), Str(payload, "password"),
                                    Str(payload, "email"), payload?["consent"]?.GetValue<bool>() == true)),
+        "account.forgot" => Box(_services.Account.ForgotAsync(Str(payload, "username"))),
+        "account.reset" => Box(_services.Account.ResetAsync(Str(payload, "username"), Str(payload, "code"), Str(payload, "password"))),
         "account.logout" => Box(_services.Account.LogoutAsync()),
         "account.pull" => Box(_services.Account.PullAsync()),
         "account.push" => Box(_services.Account.PushAsync()),

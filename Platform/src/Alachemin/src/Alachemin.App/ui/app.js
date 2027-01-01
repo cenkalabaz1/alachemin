@@ -2231,15 +2231,51 @@ on("account", renderAccount);
 // Hesaptan alınan kişiselleştirme (elle ya da başka bilgisayardaki değişiklikle) tema ve görünüme hemen yansısın.
 on("settings.changed", () => { try { renderView(); renderLook(); } catch { /* sayfa açılınca yenilenir */ } });
 
-function acctTab(register) {
-  $("#acctTabLogin").setAttribute("aria-selected", String(!register));
-  $("#acctTabRegister").setAttribute("aria-selected", String(register));
-  $("#acctLoginForm").hidden = register;
-  $("#acctRegisterForm").hidden = !register;
+// Hesap kartının ekranları: giriş, kayıt, şifremi unuttum (istek) ve kodla yeni şifre. Yazılan kullanıcı adı ekrandan ekrana taşınır.
+const acctViews = {
+  login: ["#acctLoginForm", "#acctLUser", "Hoş geldin", "Hesabınla giriş yap. İstersen hesapsız da kullanabilirsin."],
+  register: ["#acctRegisterForm", "#acctRUser", "Hoş geldin", "Hesabınla giriş yap. İstersen hesapsız da kullanabilirsin."],
+  forgot: ["#acctForgotForm", "#acctFUser", "Şifremi unuttum", "Kullanıcı adını yaz. Yöneticin sana 30 dakika geçerli bir kod verecek."],
+  code: ["#acctCodeForm", "#acctCUser", "Yeni şifre koy", "Yöneticinin verdiği kodu ve yeni şifreni yaz."],
+};
+let acctView = "login";
+function acctShow(view) {
+  const user = $(acctViews[acctView][1]).value;
+  for (const [name, [form]] of Object.entries(acctViews)) $(form).hidden = name !== view;
+  const [, field, title, lead] = acctViews[view];
+  if (view !== "register" && acctView !== "register") $(field).value = user;
+  acctView = view;
+  $("#acctTitle").textContent = title;
+  $("#acctLead").textContent = lead;
+  $("#acctTabs").hidden = view === "forgot" || view === "code";
+  $("#acctTabLogin").setAttribute("aria-selected", String(view === "login"));
+  $("#acctTabRegister").setAttribute("aria-selected", String(view === "register"));
+  for (const f of ["#acctCode", "#acctCPass", "#acctCPass2"]) $(f).value = "";
   acctMsg("");
 }
+const acctTab = (register) => acctShow(register ? "register" : "login");
 $("#acctTabLogin").addEventListener("click", () => acctTab(false));
 $("#acctTabRegister").addEventListener("click", () => acctTab(true));
+for (const b of document.querySelectorAll("[data-acct]")) b.addEventListener("click", () => { acctShow(b.dataset.acct); $(acctViews[acctView][1]).focus(); });
+$("#acctForgotForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  acctMsg("");
+  acctBusy($("#acctForgotBtn"), async () => {
+    await call("account.forgot", { username: $("#acctFUser").value.trim() });
+    acctMsg("İsteğin yöneticiye gitti. Sana 8 haneli bir kod verecek.");
+  });
+});
+$("#acctCodeForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  acctMsg("");
+  if ($("#acctCPass").value !== $("#acctCPass2").value) { acctMsg("Şifreler aynı değil.", true); return; }
+  acctBusy($("#acctCodeBtn"), async () => {
+    await call("account.reset", { username: $("#acctCUser").value.trim(), code: $("#acctCode").value, password: $("#acctCPass").value });
+    acctShow("login");
+    acctMsg("Şifren değişti. Yeni şifrenle gir.");
+    $("#acctLPass").focus();
+  });
+});
 
 async function acctBusy(btn, work) {
   btn.disabled = true;

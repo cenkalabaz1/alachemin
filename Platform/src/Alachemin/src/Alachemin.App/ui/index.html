@@ -711,8 +711,8 @@
       </div>
 
       <div class="acct-out giris-kart" id="acctOut">
-        <div class="giris-bas"><img src="favicon.ico" alt=""><h2>Hoş geldin</h2><p>Hesabınla giriş yap. İstersen hesapsız da kullanabilirsin.</p></div>
-        <div class="giris-sekme" role="tablist" aria-label="Giriş ya da kayıt">
+        <div class="giris-bas"><img src="favicon.ico" alt=""><h2 id="acctTitle">Hoş geldin</h2><p id="acctLead">Hesabınla giriş yap. İstersen hesapsız da kullanabilirsin.</p></div>
+        <div class="giris-sekme" id="acctTabs" role="tablist" aria-label="Giriş ya da kayıt">
           <button id="acctTabLogin" type="button" role="tab" aria-selected="true">Giriş yap</button>
           <button id="acctTabRegister" type="button" role="tab" aria-selected="false">Kayıt ol</button>
         </div>
@@ -721,6 +721,20 @@
           <label class="giris-alan"><span>Parola</span><input id="acctLPass" name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
           <label class="giris-onay"><input type="checkbox" id="acctRemember" checked><span>Beni hatırla</span></label>
           <button class="giris-dugme" type="submit" id="acctLoginBtn">Giriş yap</button>
+          <button class="giris-bag" type="button" data-acct="forgot">Şifremi unuttum</button>
+        </form>
+        <form id="acctForgotForm" autocomplete="on" hidden>
+          <label class="giris-alan"><span>Kullanıcı adı</span><input id="acctFUser" name="username" autocomplete="username" maxlength="100" spellcheck="false" required></label>
+          <button class="giris-dugme" type="submit" id="acctForgotBtn">İstek gönder</button>
+          <div class="giris-alt"><button class="giris-bag" type="button" data-acct="login">Geri</button><button class="giris-bag" type="button" data-acct="code">Kodum var</button></div>
+        </form>
+        <form id="acctCodeForm" autocomplete="on" hidden>
+          <label class="giris-alan"><span>Kullanıcı adı</span><input id="acctCUser" name="username" autocomplete="username" maxlength="100" spellcheck="false" required></label>
+          <label class="giris-alan"><span>Kod</span><input id="acctCode" class="kod" name="code" autocomplete="one-time-code" maxlength="20" placeholder="XXXX-XXXX" spellcheck="false" required></label>
+          <label class="giris-alan"><span>Yeni şifre <small>En az 12 karakter</small></span><input id="acctCPass" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
+          <label class="giris-alan"><span>Yeni şifre (tekrar)</span><input id="acctCPass2" type="password" autocomplete="new-password" maxlength="256" required></label>
+          <button class="giris-dugme" type="submit" id="acctCodeBtn">Şifreyi değiştir</button>
+          <div class="giris-alt"><button class="giris-bag" type="button" data-acct="forgot">Geri</button></div>
         </form>
         <form id="acctRegisterForm" autocomplete="on" hidden>
           <label class="giris-alan"><span>Ad soyad</span><input id="acctRName" name="name" autocomplete="name" maxlength="80" required></label>

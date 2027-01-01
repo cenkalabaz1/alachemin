@@ -107,6 +107,37 @@ public sealed class HesapEk : IDisposable
         Assert.DoesNotContain("Zq81xTTestOturumu", SecretMasker.Mask("istek: " + client.Session));
     }
 
+    [Fact]
+    public async Task Sifre_kodu_sunucuya_gider_oturum_acmaz()
+    {
+        var h = new Recorder(); var client = new AccountClient(new HttpClient(h), AccountClient.DefaultServer);
+        await client.RequestResetAsync("ali");
+        await client.ResetPasswordAsync("ali", "AB2C-D3EF", "Yepyeni-Soz-52!");
+        Assert.Equal(["POST /api/sifre/unuttum {\"username\":\"ali\"} 1", "POST /api/sifre/yenile {\"username\":\"ali\",\"code\":\"AB2C-D3EF\",\"password\":\"Yepyeni-Soz-52!\"} 1"], h.Seen);
+        Assert.Null(client.Session);
+    }
+
+    private sealed class Recorder : HttpMessageHandler
+    {
+        public readonly List<string> Seen = [];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
+        {
+            Seen.Add($"{r.Method} {r.RequestUri!.AbsolutePath} {System.Text.RegularExpressions.Regex.Replace(await r.Content!.ReadAsStringAsync(ct), @"\s", "")} {r.Headers.GetValues("X-Alachem").Single()}");
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"ok\":true}") };
+        }
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, "", "Sunucunun güncellenmesi gerekiyor.")]   // önceki sunucu sürümü
+    [InlineData(HttpStatusCode.BadRequest, "{\"error\":\"Kod yanlış ya da süresi geçmiş.\"}", "Kod yanlış ya da süresi geçmiş.")]
+    [InlineData(HttpStatusCode.TooManyRequests, "{\"error\":\"Çok sık istek geldi.\"}", "Çok sık istek geldi.")]
+    public async Task Sifre_hatasi_anlasilir_yazilir(HttpStatusCode status, string body, string expected)
+    {
+        var client = new AccountClient(new HttpClient(new Reply(status, body)), AccountClient.DefaultServer);
+        Assert.Equal(expected, (await Assert.ThrowsAsync<AccountException>(() => client.ResetPasswordAsync("ali", "AB2C-D3EF", "Yepyeni-Soz-52!"))).Message);
+        Assert.Equal(expected, (await Assert.ThrowsAsync<AccountException>(() => client.RequestResetAsync("ali"))).Message);
+    }
+
     private static readonly PackManifest Manifest = new(1, "oyun", "Oyun paketi", "Oyun", "1", "x", DateTime.UnixEpoch);
 
     [Fact]

@@ -446,6 +446,10 @@ details.adv summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .giris-kart .giris-onay a { color: var(--accent); }
 .giris-kart .giris-dugme { width: 100%; min-height: 46px; margin: 2px 0 0; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; }
 .giris-kart .giris-dugme:disabled { opacity: .5; cursor: default; }
+.giris-kart .giris-bag { justify-self: center; min-height: 32px; margin: 0; padding: 4px 8px; border: 0; background: none; box-shadow: none; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.giris-kart .giris-bag:hover { text-decoration: underline; }
+.giris-kart .giris-alt { display: flex; justify-content: space-between; }
+.giris-kart .kod:not(:placeholder-shown) { text-transform: uppercase; letter-spacing: .08em; }
 .giris-kart .giris-mesaj { margin: 14px 0 0; font-size: 13px; line-height: 1.45; text-align: center; color: var(--muted); }
 .giris-kart .giris-mesaj:empty { display: none; }
 .giris-kart .giris-mesaj.err { color: var(--danger); }

@@ -95,6 +95,18 @@ public sealed class AccountClient(HttpClient http, Uri server)
         return status;
     }
 
+    /// <summary>Şifremi unuttum: istek yöneticiye gider. Hesap olmasa da yanıt aynıdır.</summary>
+    public Task RequestResetAsync(string username, CancellationToken ct = default) => ResetCallAsync("unuttum", new { username }, ct);
+
+    /// <summary>Yöneticinin verdiği kodla yeni şifre koyar; oturum açmaz.</summary>
+    public Task ResetPasswordAsync(string username, string code, string password, CancellationToken ct = default) => ResetCallAsync("yenile", new { username, code, password }, ct);
+
+    private async Task ResetCallAsync(string action, object body, CancellationToken ct)
+    {
+        try { await SendAsync(HttpMethod.Post, "api/sifre/" + action, body, ct); }
+        catch (AccountException e) when (e.Status is HttpStatusCode.NotFound) { throw new AccountException("Sunucunun güncellenmesi gerekiyor.", e.Status); }   // önceki sunucu sürümünde bu uç yok
+    }
+
     public async Task LogoutAsync(CancellationToken ct = default)
     {
         try { if (Session is not null) await SendAsync(HttpMethod.Post, "api/hesap/cikis", new { }, ct); }
