@@ -113,7 +113,7 @@ async function saveView(change) {
 }
 
 // --- Gezinme ---
-// Sol menüde yalnız Ana sayfa ve Ayarlar var; diğer sayfalar Ayarlar'ın sekmeleri (#setTabs).
+// Üst menü: Ana sayfa, Kütüphane, Ayarlar. Ayarlar'ın solunda 7 başlık (#setTabs).
 let currentPage = "home";
 let lastSettingsTab = "source";
 function openPage(page) {
@@ -128,7 +128,13 @@ function openPage(page) {
     if ((b.dataset.page ?? b.dataset.tab) === (b.dataset.page ? top : page)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   document.getElementById("setTabs").hidden = top !== "settings";
-  document.querySelectorAll("#setTabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === page));
+  // Alt başlıklar yalnız kendi grubu açıkken görünür.
+  const grup = document.querySelector('#setTabs [data-tab="' + page + '"]')?.dataset.grup;
+  document.querySelectorAll("#setTabs button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === page);
+    b.classList.toggle("acik", b.dataset.grup === grup);
+    if (b.classList.contains("alt")) b.hidden = b.dataset.grup !== grup;
+  });
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.dataset.page === page));
   const prev = currentPage;
   currentPage = page;
@@ -1239,8 +1245,8 @@ function renderLook() {
   $("#tmHold").value = tm.holdSeconds;
   paintLook(st);
   $("#lkProfile").textContent = settings.gameName
-    ? `Görünüm, yerleşim ve altyazı alanı "${settings.gameName}" oyununun profilinde saklanır; Ayarlar → Çeviri'de oyun adını değiştirince o oyunun profili yüklenir.`
-    : "Oyun adı boş: bu ayarlar genel profildir. Ayarlar → Çeviri'ye oyun adı yazarsan görünüm o oyuna özel saklanır.";
+    ? `Görünüm, yerleşim ve altyazı alanı "${settings.gameName}" oyununun profilinde saklanır; Ayarlar → Çeviri ve sözlük'te oyun adını değiştirince o oyunun profili yüklenir.`
+    : "Oyun adı boş: bu ayarlar genel profildir. Ayarlar → Çeviri ve sözlük'e oyun adı yazarsan görünüm o oyuna özel saklanır.";
 }
 
 let lookTimer = 0;
@@ -1681,6 +1687,15 @@ function libCard(title, lines, tagText, tagLive) {
   card.append(bar);
   return { card, bar };
 }
+// Oyun kapağı: adından üretilen renk ve baş harf (gerçek kapak görseli kullanılmaz).
+function kapak(name) {
+  const k = document.createElement("div");
+  k.className = "kapak";
+  k.setAttribute("aria-hidden", "true");
+  k.dataset.harf = (name.trim()[0] || "?").toLocaleUpperCase("tr");
+  k.style.setProperty("--h", [...name].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 7));
+  return k;
+}
 function libButton(bar, text, cls, fn) {
   const x = document.createElement("button");
   x.className = cls + " small";
@@ -1712,6 +1727,7 @@ function renderLibrary(lib) {
   for (const g of lib.items) {
     const { card, bar } = libCard(g.name, [`Sözlük: ${g.terms} terim`, lookSummary(g)], g.active ? (sessionRunning ? "Çalışıyor" : "Son oyun") : "", g.active);
     card.classList.add("game-card");
+    card.prepend(kapak(g.name));
     libButton(bar, g.active && sessionRunning ? "Durdur" : "Başlat", "primary", async () => { await useGame(g.name); await toggleSession(); renderLibrary(await call("library.list")); });
     libButton(bar, "Aç", "secondary", async () => { await useGame(g.name); openPage("game"); });
     libButton(bar, "Sil", "quiet", async () => {
@@ -1720,7 +1736,9 @@ function renderLibrary(lib) {
     });
     gs.append(card);
   }
-  if (!gs.children.length) gs.textContent = "Henüz oyun yok. Oyun adı yazıp ekle ya da Ayarlar → Sözlükler'den hazır sözlük kur.";
+  gs.classList.toggle("bos", !gs.children.length);
+  gs.dataset.g = "oyun";
+  if (!gs.children.length) gs.textContent = "Henüz oyun yok. Oyun adı yazıp ekle ya da Ayarlar → Çeviri ve sözlük'ten hazır sözlük kur.";
   renderBuiltin(lib.builtin || []);
   renderLastGame();
 }
@@ -1752,7 +1770,7 @@ function renderLastGame() {
   $("#statusGame").textContent = name;
   $("#lgSub").textContent = "· " + (settings?.sourceWindowTitle || (name ? "Görüntü kaynağı seçilmedi" : "Kütüphaneden bir oyun seç ya da ekle"));
   $("#lgChange").textContent = name ? "Oyunu değiştir" : "Oyun seç";
-  $("#lgOpen").textContent = "Bu oyunun sözlüğü" + (item ? ` · ${item.terms} terim` : "");
+  $("#lgOpen span").textContent = "Oyunun sözlüğü" + (item ? ` · ${item.terms}` : "");
   $("#lgOpen").hidden = !name;
   $("#lgStart").hidden = !name;
   $("#startBtn").hidden = !!name;
@@ -1993,7 +2011,7 @@ setTimeout(checkUpdateChip, 1500);
 setInterval(checkUpdateChip, 6 * 60 * 60 * 1000);
 on("update.available", () => checkUpdateChip());
 
-// Görüş gönder (üst çubuk): kısa form → GitHub sayfasında taslak (dosya yazılmaz).
+// Görüş gönder (Ayarlar → Uygulama): kısa form → GitHub sayfasında taslak (dosya yazılmaz).
 $("#fbBtn").addEventListener("click", () => { $("#fbDialog").showModal(); $("#fbText").focus(); });
 $("#fbForm").addEventListener("submit", async (e) => {
   if (e.submitter?.value === "cancel") return;

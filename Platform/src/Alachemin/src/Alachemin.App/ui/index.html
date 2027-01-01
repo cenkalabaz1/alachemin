@@ -16,42 +16,40 @@
       <div class="brand-name">Alachemin</div>
     </div>
     <nav id="nav">
-      <button data-page="home" class="active">Ana sayfa</button>
-      <button data-page="library">Kütüphane</button>
-      <button data-page="settings">Ayarlar</button>
+      <button data-page="home" class="active"><img class="g" src="gorsel/ana.svg" alt="">Ana sayfa</button>
+      <button data-page="library"><img class="g" src="gorsel/kutuphane.svg" alt="">Kütüphane</button>
+      <button data-page="settings"><img class="g" src="gorsel/ayarlar.svg" alt="">Ayarlar</button>
     </nav>
     <div class="rail-foot">
       <button class="status-pill" id="statusBtn" type="button" title="Çeviriyi başlat / durdur (Ctrl+Alt+T)"><span class="dot" id="statusDot"></span><span id="statusText">Kapalı</span><small id="statusGame"></small></button>
       <button class="isik" id="srvLight" type="button" data-d="sari" title="Bağlanıyor" aria-haspopup="dialog"><i></i><span role="status">Bağlanıyor</span></button>
       <button class="bar-link update-chip" id="upChip" type="button" title="Sürüm ve güncelleme — tıklayınca güncelleme bölümü açılır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.6M20 5v6h-6"/></svg><b id="upChipText">Sürüm</b><small id="upChipSub">denetleniyor…</small></button>
-      <button class="bar-link" id="fbBtn" type="button">Görüş gönder</button>
-      <button class="bar-link" id="acctChip" type="button" data-go="account" title="Hesap: giriş yapılmadı">Hesap<span class="acct-dot" id="acctDot" hidden></span></button>
+      <button class="bar-link" id="acctChip" type="button" data-go="account" title="Hesap: giriş yapılmadı"><img class="g" src="gorsel/hesap.svg" alt="">Hesap<span class="acct-dot" id="acctDot" hidden></span></button>
     </div>
   </aside>
 
   <main id="pages">
     <nav id="setTabs" class="set-tabs sn" aria-label="Ayarlar" hidden>
-      <div class="sn-group">Okuma</div>
-      <button data-tab="source"><span>Görüntü kaynağı</span></button>
-      <button data-tab="translate"><span>Çeviri</span></button>
-      <button data-tab="glossaries"><span>Sözlükler</span></button>
-      <div class="sn-group">Gösterim</div>
-      <button data-tab="subtitle"><span>Altyazı</span></button>
-      <button data-tab="output"><span>Çıkış</span></button>
-      <button data-tab="voice"><span>Dublaj (deneysel)</span></button>
-      <button data-tab="tv"><span>TV</span></button>
-      <div class="sn-group">Uygulama</div>
-      <button data-tab="account"><span>Hesap</span></button>
-      <button data-tab="shortcuts"><span>Kısayollar</span></button>
-      <button data-tab="history"><span>Geçmiş</span></button>
-      <button data-tab="theme"><span>Tema</span></button>
-      <button data-tab="report"><span>Hata bildir</span></button>
-      <button data-tab="about"><span>Hakkında</span></button>
-      <button data-tab="legal"><span>Gizlilik ve yasal</span></button>
+      <button data-tab="source" data-grup="kaynak"><img class="g" src="gorsel/kaynak.svg" alt=""><span>Görüntü kaynağı</span></button>
+      <button data-tab="translate" data-grup="ceviri"><img class="g" src="gorsel/ceviri.svg" alt=""><span>Çeviri ve sözlük</span></button>
+      <button class="alt" data-tab="glossaries" data-grup="ceviri" hidden><span>Sözlükler</span></button>
+      <button data-tab="subtitle" data-grup="altyazi"><img class="g" src="gorsel/altyazi.svg" alt=""><span>Altyazı</span></button>
+      <button data-tab="output" data-grup="cikis"><img class="g" src="gorsel/cikis.svg" alt=""><span>Ekran, TV ve ses</span></button>
+      <button class="alt" data-tab="tv" data-grup="cikis" hidden><span>TV</span></button>
+      <button class="alt" data-tab="voice" data-grup="cikis" hidden><span>Dublaj (deneysel)</span></button>
+      <button data-tab="history" data-grup="gecmis"><img class="g" src="gorsel/gecmis.svg" alt=""><span>Geçmiş</span></button>
+      <button data-tab="account" data-grup="hesap"><img class="g" src="gorsel/hesap.svg" alt=""><span>Hesap</span></button>
+      <button data-tab="about" data-grup="uygulama"><img class="g" src="gorsel/ayarlar.svg" alt=""><span>Uygulama</span></button>
+      <button class="alt" data-tab="theme" data-grup="uygulama" hidden><span>Tema</span></button>
+      <button class="alt" data-tab="shortcuts" data-grup="uygulama" hidden><span>Kısayollar</span></button>
+      <button class="alt" id="fbBtn" data-grup="uygulama" type="button" hidden><span>Görüş gönder</span></button>
+      <button class="alt" data-tab="report" data-grup="uygulama" hidden><span>Hata bildir</span></button>
+      <button class="alt" data-tab="legal" data-grup="uygulama" hidden><span>Gizlilik ve yasal</span></button>
     </nav>
     <!-- ANA SAYFA -->
     <section class="page active" data-page="home">
       <header class="home-top">
+        <img class="pg" src="gorsel/oyun.svg" alt="">
         <div class="home-game">
           <h1 id="lgName">Alachemin</h1>
           <p><span id="heroState">Durdu</span> <span id="lgSub">Kütüphaneden bir oyun seç</span></p>
@@ -92,7 +90,7 @@
         <section class="panel" id="liveCard" aria-label="Canlı çeviri">
           <div class="home-view">
             <img id="homeView" alt="Oyunun canlı görüntüsü" draggable="false" hidden>
-            <p id="homeWait">Oyunun görüntüsü burada görünür.</p>
+            <div class="home-bos"><img class="g" src="gorsel/kaynak.svg" alt=""><p id="homeWait">Oyunun görüntüsü burada görünür.</p><button class="primary" data-go="source">Görüntü kaynağı seç</button></div>
           </div>
           <div class="hero-src" id="heroSrc"></div>
           <div class="hero-line" id="heroLine">Henüz çeviri yok.</div>
@@ -107,16 +105,16 @@
         <aside class="home-side">
           <h2 class="sec">Hazırlık <small id="setupSummary"></small></h2>
           <div class="panel rows" id="checks">
-            <button class="setup-check" data-check="source" data-go="source"><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="rt"><b>Görüntü kaynağı</b><small id="qSource">Seçilmedi</small></span><span class="act">Değiştir</span></button>
-            <button class="setup-check" data-check="area" data-go="source"><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="rt"><b>Altyazı alanı</b><small id="qArea">İşaretlenmedi</small></span><span class="act">İşaretle</span></button>
-            <button class="setup-check" data-check="engine" data-go="translate"><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="rt"><b>Çeviri motoru</b><small><span id="engineName">—</span> · <span id="engineTag">—</span></small></span><span class="act">Değiştir</span></button>
+            <button class="setup-check" data-check="source" data-go="source"><span class="ck-g"><img class="g" src="gorsel/kaynak.svg" alt=""><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></span><span class="rt"><b>Görüntü kaynağı</b><small id="qSource">Seçilmedi</small></span><span class="act">Değiştir</span></button>
+            <button class="setup-check" data-check="area" data-go="source"><span class="ck-g"><img class="g" src="gorsel/alan.svg" alt=""><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></span><span class="rt"><b>Altyazı alanı</b><small id="qArea">İşaretlenmedi</small></span><span class="act">İşaretle</span></button>
+            <button class="setup-check" data-check="engine" data-go="translate"><span class="ck-g"><img class="g" src="gorsel/motor.svg" alt=""><span class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span></span><span class="rt"><b>Çeviri motoru</b><small><span id="engineName">—</span> · <span id="engineTag">—</span></small></span><span class="act">Değiştir</span></button>
           </div>
           <h2 class="sec">Sık kullanılan</h2>
           <div class="home-quick">
-            <button class="secondary" data-go="subtitle" id="qLook">Yazı stili</button>
-            <button class="secondary" id="lgOpen">Bu oyunun sözlüğü</button>
-            <button class="secondary" id="resetBtn" title="Oyun ya da sahne değişti: bağlam ve çeviri önbelleği sıfırlanır">Bağlamı sıfırla</button>
-            <button class="secondary" id="demoBtn" title="Oyun olmadan örnek satırlarla katman, OBS, TV ve dublajı dene"><span>Deneme modu</span></button>
+            <button class="secondary" data-go="subtitle" id="qLook"><img class="g" src="gorsel/altyazi.svg" alt=""><span>Yazı stili</span></button>
+            <button class="secondary" id="lgOpen"><img class="g" src="gorsel/sozluk.svg" alt=""><span>Oyunun sözlüğü</span></button>
+            <button class="secondary" id="resetBtn" title="Oyun ya da sahne değişti: bağlam ve çeviri önbelleği sıfırlanır"><img class="g" src="gorsel/sifirla.svg" alt=""><span>Bağlamı sıfırla</span></button>
+            <button class="secondary" id="demoBtn" title="Oyun olmadan örnek satırlarla katman, OBS, TV ve dublajı dene"><img class="g" src="gorsel/deneme.svg" alt=""><span>Deneme modu</span></button>
           </div>
         </aside>
       </div>
@@ -124,7 +122,7 @@
 
     <!-- KÜTÜPHANE: oyunlar -->
     <section class="page" data-page="library">
-      <header class="page-head lib-head-row">
+      <header class="page-head lib-head-row"><img class="pg" src="gorsel/kutuphane.svg" alt="">
         <div><h1>Kütüphane</h1><p>Oyunların. Birini seç, başlat; her oyunun kendi ayarı, görünümü ve sözlüğü var.</p></div>
         <div class="row lib-add"><input id="libNewName" aria-label="Oyun adı" maxlength="80" spellcheck="false" placeholder="Oyun adı"><button class="primary" id="libAdd">Oyun ekle</button></div>
       </header>
@@ -135,7 +133,7 @@
         </div>
         <div class="col">
           <div class="glass">
-            <h3>Profiller ve yedek</h3>
+            <h3><img class="g" src="gorsel/yedek.svg" alt="">Profiller ve yedek</h3>
             <p class="muted">Bütün oyun profilleri, sözlükler, eklenen kütüphaneler ve ayarlar tek dosyaya yedeklenir; başka bilgisayarda geri yüklenir. API anahtarları, modeller ve çeviri geçmişi yedeğe girmez.</p>
             <p class="muted">Tek oyunu paylaşmak için oyunun sayfasındaki <b>Paylaşım dosyası</b>nı kullan.</p>
             <div class="toolbar"><button class="secondary" id="bkExport">Hepsini yedekle</button><button class="secondary" id="bkOpen">Yedeği geri yükle</button></div>
@@ -152,19 +150,19 @@
     <!-- OYUN SAYFASI: seçili oyunun durumu, ayarları ve sözlüğü -->
     <section class="page" data-page="game">
       <header class="page-head lib-head-row">
-        <button class="quiet small" id="gpBack">← Kütüphane</button>
+        <button class="quiet small" id="gpBack">← Kütüphane</button><img class="pg" src="gorsel/oyun.svg" alt="">
         <div class="grow"><h1 id="gpName">Oyun</h1><p id="gpSub">Bu sayfadaki her şey yalnız bu oyuna kaydedilir; oyun değişince onunkiler yüklenir.</p></div>
         <button class="primary js-start" id="gpStart"><span>Başlat</span></button>
       </header>
       <div class="cols">
         <div class="col">
           <div class="glass">
-            <h3>Durum <span class="tag" id="gpState">Durdu</span></h3>
+            <h3><img class="g" src="gorsel/ceviri.svg" alt="">Durum <span class="tag" id="gpState">Durdu</span></h3>
             <div class="hero-line gp-line" id="gpLine">Henüz çeviri yok.</div>
             <p class="muted" id="gpMeta"></p>
           </div>
           <div class="glass">
-            <h3>Bu oyunun ayarları</h3>
+            <h3><img class="g" src="gorsel/ayarlar.svg" alt="">Bu oyunun ayarları</h3>
             <p class="muted" id="gpLook">—</p>
             <div class="toolbar">
               <button class="secondary small" data-go="source">Altyazı alanı ve yer</button>
@@ -173,7 +171,7 @@
             </div>
           </div>
           <div class="glass gp-source" id="gpSourceCard">
-            <h3>Kaynak <span class="tag" id="gpSourceTag">—</span></h3>
+            <h3><img class="g" src="gorsel/kaynak.svg" alt="">Kaynak <span class="tag" id="gpSourceTag">—</span></h3>
             <p class="gp-ask" id="gpAsk" hidden>Yeni oyun: hangi ekranı ya da pencereyi okuyayım? Aşağıdan seç.</p>
             <div class="gp-source-row">
               <label>Okunacak yer<select id="gpSource"></select></label>
@@ -184,7 +182,7 @@
         </div>
         <div class="col">
           <div class="glass fill">
-            <h3>Sözlük <small class="muted" id="glossaryGame"></small></h3>
+            <h3><img class="g" src="gorsel/sozluk.svg" alt="">Sözlük <small class="muted" id="glossaryGame"></small></h3>
             <p class="muted">Karakter, yer ve eşya adları. Türkçe karşılığı boş bırakılan terim çevrilmeden aynen kalır.</p>
             <div class="glossary kay" id="glossaryRows"></div>
             <div class="toolbar">
@@ -197,11 +195,11 @@
         </div>
         <div class="col">
           <div class="glass fill">
-            <h3>Son çeviriler <button class="quiet small" data-go="history">Tüm geçmiş</button></h3>
+            <h3><img class="g" src="gorsel/gecmis.svg" alt="">Son çeviriler <button class="quiet small" data-go="history">Tüm geçmiş</button></h3>
             <div class="gp-history kay" id="gpHistory"></div>
           </div>
           <div class="glass">
-            <h3>Paylaşım dosyası</h3>
+            <h3><img class="g" src="gorsel/yedek.svg" alt="">Paylaşım dosyası</h3>
             <p class="muted">Sözlük, görünüm, altyazı alanı ve ek talimat tek imzalı dosyada. API anahtarı ve sunucu ayarı asla girmez.</p>
             <div class="toolbar">
               <button class="ghost small" id="packExport">Paketi dışa aktar</button>
@@ -226,11 +224,11 @@
 
     <!-- AYARLAR → SÖZLÜKLER: hazır sözlükler + tüm oyunların sözlükleri bir arada -->
     <section class="page" data-page="glossaries">
-      <header class="page-head"><h1>Sözlükler</h1><p>Hazır oyun sözlükleri ve tüm oyunlarının sözlükleri bir arada. Düzenlemek için oyunun sayfasını aç.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/sozluk.svg" alt=""><h1>Sözlükler</h1><p>Hazır oyun sözlükleri ve tüm oyunlarının sözlükleri bir arada. Düzenlemek için oyunun sayfasını aç.</p></header>
       <div class="cols">
         <div class="col">
           <div class="glass fill">
-            <h3>Hazır sözlükler</h3>
+            <h3><img class="g" src="gorsel/sozluk.svg" alt="">Hazır sözlükler</h3>
             <div class="row lib-import">
               <input id="libUrl" aria-label="Kütüphane adresi" spellcheck="false" placeholder="https:// ile başlayan kütüphane adresi (.json)">
               <button class="secondary small" id="libFromUrl">Adresten ekle</button>
@@ -242,7 +240,7 @@
         </div>
         <div class="col">
           <div class="glass fill">
-            <h3>Tüm sözlükler <small class="muted" id="gaCount"></small></h3>
+            <h3><img class="g" src="gorsel/kutuphane.svg" alt="">Tüm sözlükler <small class="muted" id="gaCount"></small></h3>
             <input id="gaFilter" aria-label="Terim ya da oyun ara" spellcheck="false" placeholder="Terim ya da oyun ara">
             <div id="gaList" class="ga-list kay"></div>
           </div>
@@ -252,7 +250,7 @@
 
     <!-- KAYNAK -->
     <section class="page" data-page="source">
-      <header class="page-head"><h1>Görüntü kaynağı</h1><p>PS Remote Play, OBS projektörü ya da herhangi bir oyun penceresi.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/kaynak.svg" alt=""><h1>Görüntü kaynağı</h1><p>PS Remote Play, OBS projektörü ya da herhangi bir oyun penceresi.</p></header>
       <div class="cols source-cols">
         <div class="col">
           <div class="glass fill">
@@ -292,7 +290,7 @@
               <img id="previewImg" alt="" draggable="false">
               <div class="area" id="areaBox"><span>Altyazı alanı</span></div>
               <div class="trans" id="transBox"><span>Çeviri burada</span><b>Örnek çeviri satırı</b></div>
-              <div class="preview-empty" id="previewEmpty">Soldan bir pencere seç.</div>
+              <div class="preview-empty" id="previewEmpty"><div class="bos" data-g="kaynak">Soldan bir pencere seç.</div></div>
             </div>
             <div class="toolbar" id="areaPresets">
               <button class="secondary small" data-preset="bottom">Alt</button>
@@ -325,7 +323,7 @@
 
     <!-- ÇEVİRİ -->
     <section class="page" data-page="translate">
-      <header class="page-head lib-head-row">
+      <header class="page-head lib-head-row"><img class="pg" src="gorsel/ceviri.svg" alt="">
         <div><h1>Çeviri</h1><p>Anahtarlar bu bilgisayarda Windows şifrelemesiyle saklanır, hiçbir yere gönderilmez.</p></div>
         <div class="seg parts" role="tablist" aria-label="Çeviri bölümleri">
           <button role="tab" data-part-btn="motor" aria-selected="true">Motor ve davranış</button>
@@ -336,14 +334,14 @@
       <div class="cols" data-part="motor">
         <div class="col">
           <div class="panel rows choices" id="engineChoices" role="radiogroup" aria-label="Çeviri motoru">
-            <div class="pick" id="offlineChoice"><label><input type="radio" name="engine" value="Offline"><span class="rt"><b>Çevrimdışı model</b><small id="offlineSub">İnternetsiz, bu bilgisayarda çalışır</small></span></label><span class="ready" id="offlineReady" hidden>Hazır</span><button class="secondary small" id="offlineOpen" type="button">Modeller</button></div>
-            <label><input type="radio" name="engine" value="OpenAiCompatible"><span class="rt"><b>Yerel sunucu</b><small>Ollama, LM Studio ya da OpenAI uyumlu</small></span></label>
-            <label><input type="radio" name="engine" value="DeepL"><span class="rt"><b>DeepL</b><small>Kendi API anahtarınla</small></span></label>
-            <label><input type="radio" name="engine" value="Gemini"><span class="rt"><b>Gemini</b><small>Google AI Studio anahtarıyla</small></span></label>
-            <label><input type="radio" name="engine" value="Claude"><span class="rt"><b>Claude</b><small>Anthropic anahtarıyla</small></span></label>
+            <div class="pick" id="offlineChoice"><label><input type="radio" name="engine" value="Offline"><img class="g" src="gorsel/motor.svg" alt=""><span class="rt"><b>Çevrimdışı model</b><small id="offlineSub">İnternetsiz, bu bilgisayarda çalışır</small></span></label><span class="ready" id="offlineReady" hidden>Hazır</span><button class="secondary small" id="offlineOpen" type="button">Modeller</button></div>
+            <label><input type="radio" name="engine" value="OpenAiCompatible"><img class="g" src="gorsel/sunucu.svg" alt=""><span class="rt"><b>Yerel sunucu</b><small>Ollama, LM Studio ya da OpenAI uyumlu</small></span></label>
+            <label><input type="radio" name="engine" value="DeepL"><img class="g" src="gorsel/bulut.svg" alt=""><span class="rt"><b>DeepL</b><small>Kendi API anahtarınla</small></span></label>
+            <label><input type="radio" name="engine" value="Gemini"><img class="g" src="gorsel/bulut.svg" alt=""><span class="rt"><b>Gemini</b><small>Google AI Studio anahtarıyla</small></span></label>
+            <label><input type="radio" name="engine" value="Claude"><img class="g" src="gorsel/bulut.svg" alt=""><span class="rt"><b>Claude</b><small>Anthropic anahtarıyla</small></span></label>
           </div>
           <div class="glass">
-            <h3>Dene</h3>
+            <h3><img class="g" src="gorsel/deneme.svg" alt="">Dene</h3>
             <div class="row try">
               <input id="tryText" aria-label="Denenecek İngilizce satır" spellcheck="false" value="MARCUS: We have to reach the bridge before the storm hits.">
               <button class="primary" id="tryBtn">Çevir</button>
@@ -402,7 +400,7 @@
       <div class="cols" data-part="anahtar" hidden>
         <div class="col">
           <div class="glass">
-            <h3>Yerel sunucu</h3>
+            <h3><img class="g" src="gorsel/sunucu.svg" alt="">Yerel sunucu</h3>
             <label class="field"><span>Sunucu adresi</span><input id="llmBaseUrl" spellcheck="false"></label>
             <label class="field"><span>Model adı</span><input id="llmModel" spellcheck="false"></label>
             <div class="toolbar">
@@ -411,14 +409,14 @@
             </div>
           </div>
           <div class="glass">
-            <h3>Bulut modelleri</h3>
+            <h3><img class="g" src="gorsel/bulut.svg" alt="">Bulut modelleri</h3>
             <label class="field"><span>Claude modeli</span><input id="claudeModel" spellcheck="false" placeholder="claude-haiku-5-5 (hızlı) · claude-opus-5-5 (en iyi, yavaş)"></label>
             <label class="field"><span>Gemini modeli</span><input id="geminiModel" spellcheck="false"></label>
           </div>
         </div>
         <div class="col">
           <div class="glass">
-            <h3>API anahtarları</h3>
+            <h3><img class="g" src="gorsel/anahtar.svg" alt="">API anahtarları</h3>
             <div class="keys" id="keys"></div>
           </div>
           <div class="glass">
@@ -432,11 +430,11 @@
 
     <!-- ÇIKIŞ -->
     <section class="page" data-page="subtitle">
-      <header class="page-head"><h1>Altyazı</h1><p>Çevirinin nasıl göründüğü ve ekranda ne kadar kaldığı. Ekran katmanı, OBS ve TV bu stili kullanır.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/altyazi.svg" alt=""><h1>Altyazı</h1><p>Çevirinin nasıl göründüğü ve ekranda ne kadar kaldığı. Ekran katmanı, OBS ve TV bu stili kullanır.</p></header>
       <div class="cols sub-cols">
         <div class="col">
           <div class="glass">
-            <h3>Yazı</h3>
+            <h3><img class="g" src="gorsel/altyazi.svg" alt="">Yazı</h3>
             <div class="place-row">
               <label>Yazı tipi
                 <select id="lkFont"><option>Segoe UI</option><option>Bahnschrift</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Calibri</option><option>Trebuchet MS</option><option>Georgia</option><option>Consolas</option></select>
@@ -452,7 +450,7 @@
             <label class="check"><input type="checkbox" id="lkFixed"><span>Sabit yazı boyu (boyunu Görüntü kaynağı sayfası belirler)</span></label>
           </div>
           <div class="glass">
-            <h3>Önceki satırlar</h3>
+            <h3><img class="g" src="gorsel/gecmis.svg" alt="">Önceki satırlar</h3>
             <p class="muted">Hızlı diyaloglarda bir önceki satırı kaçırmamak için.</p>
             <label class="check"><input type="checkbox" id="lkStack"><span>Önceki satırları üstte tut (yeni satırın üstünde soluk görünür)</span></label>
             <div class="place-row">
@@ -464,7 +462,7 @@
         </div>
         <div class="col">
           <div class="glass">
-            <h3>Arka plan ve kontur</h3>
+            <h3><img class="g" src="gorsel/tema.svg" alt="">Arka plan ve kontur</h3>
             <label class="check"><input type="checkbox" id="lkBox"><span>Arka plan kutusu (orijinal altyazıyı örtmek için açık kalsın)</span></label>
             <div class="place-row">
               <label>Kutu donukluğu <span id="lkBoxVal">90%</span>
@@ -482,7 +480,7 @@
             </div>
           </div>
           <div class="glass">
-            <h3>Konuşmacı</h3>
+            <h3><img class="g" src="gorsel/kisiler.svg" alt="">Konuşmacı</h3>
             <p class="muted">Oyun konuşmacı adını yazıyorsa çevirinin başında gösterilir.</p>
             <label class="check"><input type="checkbox" id="lkWho"><span>Konuşmacı adını göster</span></label>
             <label class="check"><input type="checkbox" id="lkWhoInline"><span>Konuşmacı adı metnin başında, aynı satırda ("Lucia: …")</span></label>
@@ -501,7 +499,7 @@
             </div>
           </div>
           <div class="glass">
-            <h3>Ekranda kalma süresi</h3>
+            <h3><img class="g" src="gorsel/gecmis.svg" alt="">Ekranda kalma süresi</h3>
             <p class="muted">Çevirinin ekranda ne kadar kalacağı. Süre, çevirinin göründüğü andan sayılır.</p>
             <div class="place-row">
               <label>En kısa gösterim (sn)<input type="number" id="tmMin" min="0" max="10" step="0.1"></label>
@@ -516,11 +514,11 @@
     </section>
 
     <section class="page" data-page="output">
-      <header class="page-head"><h1>Çıkış</h1><p>Çevirinin gittiği yerler: oyunun üstündeki katman, yayın penceresi ve OBS.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/cikis.svg" alt=""><h1>Ekran ve yayın</h1><p>Çevirinin gittiği yerler: oyunun üstündeki katman, yayın penceresi ve OBS.</p></header>
       <div class="cols">
         <div class="col">
           <div class="glass">
-            <h3>Ekran katmanı</h3>
+            <h3><img class="g" src="gorsel/cikis.svg" alt="">Ekran katmanı</h3>
             <p class="muted">Çeviri, seçtiğin pencerenin altyazı alanının üstünde gösterilir.</p>
             <label class="switch"><input type="checkbox" id="overlayOn"><span>Katmanı göster</span></label>
             <label class="switch"><input type="checkbox" id="clickThroughOn"><span>Fare tıklamaları oyuna geçsin</span></label>
@@ -528,22 +526,17 @@
             <p class="hint">Yer, kaynak pencereye oranlı olarak etkin oyunun profiline yazılır.</p>
           </div>
           <div class="glass">
-            <h3>Yayın penceresi</h3>
+            <h3><img class="g" src="gorsel/tv.svg" alt="">Yayın penceresi</h3>
             <p class="muted">"Alachemin Yayın" adlı pencere: düz renk zemin üstünde güncel çeviri. OBS tarayıcı kaynağı kullanamayan uygulamalar bu pencereyi yakalayıp rengi keser.</p>
             <div class="toolbar">
               <label class="switch"><input type="checkbox" id="streamOn"><span>Yayın penceresini aç</span></label>
               <label class="field inline"><span>Zemin rengi</span><select id="streamBg"><option value="green">Yeşil</option><option value="blue">Mavi</option><option value="black">Siyah</option></select></label>
             </div>
           </div>
-          <div class="glass">
-            <h3>Sistem tepsisi</h3>
-            <p class="muted">Simge görev çubuğunun yanında durur; menüsünden başlatılır, durdurulur, kapatılır.</p>
-            <label class="switch"><input type="checkbox" id="trayOn"><span>Kapatınca tepsiye küçült</span></label>
-          </div>
         </div>
         <div class="col">
           <div class="glass">
-            <h3>OBS tarayıcı kaynağı <span class="pill" id="obsPill">Kapalı</span></h3>
+            <h3><img class="g" src="gorsel/obs.svg" alt="">OBS tarayıcı kaynağı <span class="pill" id="obsPill">Kapalı</span></h3>
             <p class="muted">OBS'ta "Tarayıcı" kaynağı ekle, aşağıdaki adresi yapıştır, genişlik ve yükseklik yayın çözünürlüğün olsun. Adres gizli bir anahtar içerir; paylaşma.</p>
             <div class="toolbar">
               <label class="switch"><input type="checkbox" id="obsOn"><span>Sunucuyu aç</span></label>
@@ -557,17 +550,22 @@
             <p class="try-out err" id="obsErr"></p>
             <div class="qr-box" id="obsQr" hidden></div>
           </div>
+          <div class="glass">
+            <h3><img class="g" src="gorsel/tepsi.svg" alt="">Sistem tepsisi</h3>
+            <p class="muted">Simge görev çubuğunun yanında durur; menüsünden başlatılır, durdurulur, kapatılır.</p>
+            <label class="switch"><input type="checkbox" id="trayOn"><span>Kapatınca tepsiye küçült</span></label>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- DUBLAJ -->
     <section class="page" data-page="voice">
-      <header class="page-head"><h1>Dublaj <span class="beta-tag">Deneysel</span></h1><p>Çeviriyi Windows'un Türkçe sesiyle okur. Ses robotik olabilir, uzun satırlarda gecikebilir; sorun görürsen "Görüş gönder" ile yaz.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/ses.svg" alt=""><h1>Dublaj <span class="beta-tag">Deneysel</span></h1><p>Çeviriyi Windows'un Türkçe sesiyle okur. Ses robotik olabilir, uzun satırlarda gecikebilir; sorun görürsen "Görüş gönder" ile yaz.</p></header>
       <div class="cols voice-cols">
         <div class="col">
           <div class="glass">
-            <h3>Windows sesi</h3>
+            <h3><img class="g" src="gorsel/ses.svg" alt="">Windows sesi</h3>
             <p class="muted">İnternet gerekmez. En çok 3 satır sırada bekler. Değişiklikler hemen uygulanır.</p>
             <label class="switch"><input type="checkbox" id="dubOn"><span>Çeviriyi sesli oku</span> <span class="muted">Varsayılan ses: <b id="dubVoice">—</b></span></label>
             <p class="try-out err" id="dubErr"></p>
@@ -606,12 +604,12 @@
         </div>
         <div class="col">
           <div class="glass fill">
-            <h3>Karakter sesleri</h3>
+            <h3><img class="g" src="gorsel/kisiler.svg" alt="">Karakter sesleri</h3>
             <p class="muted">Son çevirilerde görülen konuşmacılar. Seçilmeyen karakter varsayılan sesle okunur.</p>
             <div class="kay" id="dubSpeakers"></div>
           </div>
           <div class="glass">
-            <h3>Yüklü sesler</h3>
+            <h3><img class="g" src="gorsel/ses.svg" alt="">Yüklü sesler</h3>
             <ul class="voices kay" id="dubVoices"></ul>
           </div>
         </div>
@@ -620,25 +618,25 @@
 
     <!-- TV -->
     <section class="page" data-page="tv">
-      <header class="page-head"><h1>TV</h1><p>Çeviriyi evdeki televizyonun tarayıcısında göster. Kurulum yok: TV ile bilgisayar aynı ağda olsun, üç adım yeter.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/tv.svg" alt=""><h1>TV</h1><p>Çeviriyi evdeki televizyonun tarayıcısında göster. Kurulum yok: TV ile bilgisayar aynı ağda olsun, üç adım yeter.</p></header>
       <ol class="tv-steps fill">
         <li class="glass tv-step">
           <span class="tv-num">1</span>
-          <div><h3>Yayını aç</h3>
+          <div><h3><img class="g" src="gorsel/tv.svg" alt="">Yayını aç</h3>
           <p class="muted">Bu bilgisayar evdeki ağdan bağlantı kabul eder. Kafe, okul gibi ortak ağlarda açma.</p>
           <div class="row"><label class="switch"><input type="checkbox" id="tvOn"><span>TV'ye yayınla</span></label> <span class="pill" id="tvPill">Kapalı</span></div>
           <p class="try-out err" id="tvErr"></p></div>
         </li>
         <li class="glass tv-step">
           <span class="tv-num">2</span>
-          <div><h3>Ağ izni</h3>
+          <div><h3><img class="g" src="gorsel/yasal.svg" alt="">Ağ izni</h3>
           <p class="muted">Windows sorarsa yalnız <b>Özel ağ</b> için izin ver. Sormadıysa ve TV bağlanamıyorsa aşağıdaki düğme izni ekler (yönetici onayı ister).</p>
           <div class="toolbar"><button class="secondary small" id="fwBtn">Güvenlik duvarı iznini ekle</button></div>
           <p class="hint" id="fwMsg">TV bağlanamıyorsa bu düğme yalnız Özel ağ için, bu uygulamanın portuna izin ekler (yönetici onayı ister).</p></div>
         </li>
         <li class="glass tv-step">
           <span class="tv-num">3</span>
-          <div><h3>TV'de adresi aç</h3>
+          <div><h3><img class="g" src="gorsel/kaynak.svg" alt="">TV'de adresi aç</h3>
           <p class="muted">TV'nin tarayıcısına yaz ya da telefonla QR'ı okut, sonra yer imlerine ekle. Adres gizli anahtar içerir; başkası bilirse çeviriyi görebilir.</p>
           <ul class="tv-urls" id="tvUrls"><li class="muted">Önce yayını aç.</li></ul>
           <div class="row"><span class="muted">Anahtar: <b id="tvKey">—</b></span><button class="ghost small" id="tvRotate">Anahtarı yenile</button><button class="ghost small" id="tvQrBtn" title="Adres gizli anahtar içerir; yalnız sen basınca çizilir">QR göster</button></div>
@@ -658,7 +656,7 @@
     </section>
 
     <section class="page" data-page="shortcuts">
-      <header class="page-head"><h1>Kısayollar</h1><p>Oyun öndeyken de çalışır. Bir tuşa tıkla, sonra yeni birleşime bas (Ctrl, Alt ya da Win ile birlikte).</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/kisayol.svg" alt=""><h1>Kısayollar</h1><p>Oyun öndeyken de çalışır. Bir tuşa tıkla, sonra yeni birleşime bas (Ctrl, Alt ya da Win ile birlikte).</p></header>
       <div class="glass">
         <ul class="hotkeys" id="hotkeys"></ul>
         <div class="toolbar"><button class="ghost small" id="hotkeysReset">Tümünü varsayılana döndür</button></div>
@@ -668,19 +666,19 @@
 
     <!-- GEÇMİŞ -->
     <section class="page" data-page="history">
-      <header class="page-head lib-head-row"><div><h1>Geçmiş</h1><p>Ekranda gösterilen son 200 satır, en yeni başta; yeniden başlatınca da saklanır.</p></div><span class="tag" id="histCount">0 satır</span></header>
+      <header class="page-head lib-head-row"><img class="pg" src="gorsel/gecmis.svg" alt=""><div><h1>Geçmiş</h1><p>Ekranda gösterilen son 200 satır, en yeni başta; yeniden başlatınca da saklanır.</p></div><span class="tag" id="histCount">0 satır</span></header>
       <div class="toolbar">
         <input type="search" id="histSearch" placeholder="Ara (kaynak, çeviri, konuşmacı)" aria-label="Geçmişte ara">
         <select id="histSource" aria-label="Kaynağa göre süz"><option value="">Tüm kaynaklar</option></select>
         <button class="secondary" id="histExport">Dışa aktar (.txt)</button>
         <button class="secondary" id="histClear">Temizle</button>
       </div>
-      <p class="hint" id="histEmpty">Henüz gösterilen satır yok.</p>
+      <p class="bos fill" data-g="gecmis" id="histEmpty">Henüz gösterilen satır yok.</p>
       <div class="glass kay fill" id="histList"></div>
     </section>
 
     <section class="page" data-page="account">
-      <header class="page-head"><h1>Hesap</h1><p>İsteğe bağlı; Alachemin hesapsız da tam çalışır. Giriş yaparsan kişiselleştirmen hesabına kaydedilir, başka bilgisayarda geri gelir.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/hesap.svg" alt=""><h1>Hesap</h1><p>İsteğe bağlı; Alachemin hesapsız da tam çalışır. Giriş yaparsan kişiselleştirmen hesabına kaydedilir, başka bilgisayarda geri gelir.</p></header>
 
       <div class="cols acct-cols2">
       <div class="col">
@@ -746,7 +744,7 @@
         </div>
       </div>
       <div class="glass">
-        <h3>Sunucu <small id="acctLight" class="acct-light"></small></h3>
+        <h3><img class="g" src="gorsel/sunucu.svg" alt="">Sunucu <small id="acctLight" class="acct-light"></small></h3>
         <div class="row try"><input id="acctServer" aria-label="Hesap sunucusu adresi" placeholder="http://localhost:49755" spellcheck="false"><button class="secondary" id="acctServerSave">Kaydet</button></div>
         <p class="hint">Yalnız hesap ve güncelleme içindir; sunucu kapalıyken çeviri tam çalışır. Sunucu bu bilgisayardaysa boş bırak, başka yerdeyse Tailscale adresini yaz: https://ad.ağ.ts.net:49755. Adres değişince oturum kapanır.</p>
       </div>
@@ -755,7 +753,7 @@
     </section>
 
     <section class="page" data-page="theme">
-      <header class="page-head"><h1>Tema</h1><p>Renk, açık/koyu ve yoğunluk. Seçim hemen uygulanır ve saklanır.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/tema.svg" alt=""><h1>Tema</h1><p>Renk, açık/koyu ve yoğunluk. Seçim hemen uygulanır ve saklanır.</p></header>
       <div class="glass">
         <div class="place-row">
           <label>Mod<select id="uiTheme"><option value="dark">Koyu</option><option value="light">Açık</option><option value="system">Windows temasını izle</option></select></label>
@@ -769,7 +767,7 @@
     </section>
 
     <section class="page" data-page="report">
-      <header class="page-head"><h1>Hata bildir</h1><p>Rapor masaüstüne kaydedilir ve tarayıcıda GitHub sayfası hazır bir taslakla açılır; okuyup sen gönderirsin. Sayfa herkese açıktır: günlük, oyun metni ve e-postan taslağa konmaz.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/hata.svg" alt=""><h1>Hata bildir</h1><p>Rapor masaüstüne kaydedilir ve tarayıcıda GitHub sayfası hazır bir taslakla açılır; okuyup sen gönderirsin. Sayfa herkese açıktır: günlük, oyun metni ve e-postan taslağa konmaz.</p></header>
       <div class="cols">
         <div class="glass">
           <label class="field"><span>Ne tür bir sorun?</span><select id="rpCategory"></select></label>
@@ -792,15 +790,27 @@
       </div>
     </section>
     <section class="page" data-page="about">
-      <header class="page-head"><h1>Hakkında</h1></header>
+      <header class="page-head"><img class="pg" src="gorsel/ayarlar.svg" alt=""><h1>Uygulama</h1><p>Sürüm, güncelleme ve bellek kullanımı.</p></header>
       <div class="cols">
         <div class="col">
           <div class="glass">
-            <p><b>Alachemin</b> <span id="aboutVersion"></span></p>
+            <p class="ab-bas"><img src="favicon.ico" alt=""><span><b>Alachemin</b><small id="aboutVersion"></small></span></p>
             <p class="muted">Veri klasörü: <code id="dataFolder"></code></p>
           </div>
+          <div class="glass" id="upBox">
+            <h3><img class="g" src="gorsel/guncel.svg" alt="">Güncelleme</h3>
+            <p class="hint" id="upState"></p>
+            <div class="up-preview" id="upPreview" hidden>
+              <div class="up-fromto"><span>Kurulu <b id="upFrom"></b></span><span class="up-arrow" aria-hidden="true">→</span><span>Yeni <b id="upTo"></b></span><small id="upSize"></small></div>
+              <div class="up-notes" id="upNotes"></div>
+            </div>
+            <div class="toolbar"><button class="secondary" id="upCheck">Güncellemeleri denetle</button><button class="primary" id="upDownload" hidden>İndir ve kur</button><button class="primary" id="upApply" hidden>Kur ve yeniden başlat</button></div>
+            <label class="check"><input type="checkbox" id="upOnStart"><span>Açılışta denetle (yalnız haber verir, kendiliğinden kurmaz)</span></label>
+          </div>
+        </div>
+        <div class="col">
           <div class="glass" id="usageBar">
-            <h3>Bellek</h3>
+            <h3><img class="g" src="gorsel/motor.svg" alt="">Bellek</h3>
             <p>Kullanılan bellek <b id="usageTotal">—</b> <small class="muted" id="usageSplit"></small></p>
             <p>Model <b id="usageModel">—</b> <small class="muted" id="usageModelSize"></small></p>
           </div>
@@ -812,23 +822,11 @@
             <div class="toolbar"><button class="secondary small" data-go="legal">Gizlilik ve yasal metinler</button></div>
           </div>
         </div>
-        <div class="col">
-          <div class="glass" id="upBox">
-            <h3>Güncelleme</h3>
-            <p class="hint" id="upState"></p>
-            <div class="up-preview" id="upPreview" hidden>
-              <div class="up-fromto"><span>Kurulu <b id="upFrom"></b></span><span class="up-arrow" aria-hidden="true">→</span><span>Yeni <b id="upTo"></b></span><small id="upSize"></small></div>
-              <div class="up-notes" id="upNotes"></div>
-            </div>
-            <div class="toolbar"><button class="secondary" id="upCheck">Güncellemeleri denetle</button><button class="primary" id="upDownload" hidden>İndir ve kur</button><button class="primary" id="upApply" hidden>Kur ve yeniden başlat</button></div>
-            <label class="check"><input type="checkbox" id="upOnStart"><span>Açılışta denetle (yalnız haber verir, kendiliğinden kurmaz)</span></label>
-          </div>
-        </div>
       </div>
     </section>
     <!-- GİZLİLİK VE YASAL: Alachemin'in yasal metinleri (alachem-yasal.js) -->
     <section class="page" data-page="legal">
-      <header class="page-head"><h1>Gizlilik ve yasal</h1><p>KVKK aydınlatma metni, gizlilik, kullanım koşulları ve şirket bilgileri.</p></header>
+      <header class="page-head"><img class="pg" src="gorsel/yasal.svg" alt=""><h1>Gizlilik ve yasal</h1><p>KVKK aydınlatma metni, gizlilik, kullanım koşulları ve şirket bilgileri.</p></header>
       <div class="legal-wrap fill">
         <nav class="legal-tabs" role="tablist" id="legalTabs" aria-label="Yasal metinler"></nav>
         <article class="legal-text kay" id="legalText" tabindex="0"></article>
@@ -846,7 +844,7 @@
         <label><input type="radio" name="fbKind" value="Eksik"><span>Eksik / sorun</span></label>
       </div>
       <label class="field"><span>Mesajın</span><textarea id="fbText" rows="5" maxlength="3000" placeholder="Kısaca yaz…"></textarea></label>
-      <footer><span class="muted" id="fbNote">Ayrıntılı hata raporu için: Ayarlar → Hata bildir</span><button class="primary" id="fbSend" value="default">Taslağı aç</button></footer>
+      <footer><span class="muted" id="fbNote">Ayrıntılı hata raporu için: Ayarlar → Uygulama → Hata bildir</span><button class="primary" id="fbSend" value="default">Taslağı aç</button></footer>
     </form>
   </dialog>
 
