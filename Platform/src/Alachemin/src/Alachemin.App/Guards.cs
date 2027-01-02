@@ -14,6 +14,9 @@ public static class StartupGuard
 {
     private static readonly string[] NativeLibs = ["llama.dll", "onnxruntime.dll"];
 
+    /// <summary>Yerel kütüphaneler programın yanında.</summary>
+    public static bool Complete => StartupProbe.MissingNative(AppContext.BaseDirectory, NativeLibs).Count == 0;
+
     public static bool Run()
     {
         // 1) Veri klasörü: AppPaths.Root ilk erişimde klasörü oluşturur; yazılamıyorsa tür başlatıcısı patlar.

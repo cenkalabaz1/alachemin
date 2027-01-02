@@ -111,7 +111,7 @@ public sealed partial class UiBridge
         "update.setCheck" => SetUpdateCheck(payload),
         "update.check" => CheckUpdateAsync(),
         "update.download" => DownloadUpdateAsync(),
-        "update.apply" => ApplyUpdate(),
+        "update.apply" => ApplyUpdateAsync(),
         "update.transition" => UpdateTransitionNow(),
         "update.failure" => _services.Updates.TakeFailure(),
         "update.transitionSeen" => UpdateTransitionSeen(),
@@ -134,7 +134,7 @@ public sealed partial class UiBridge
         "model.select" => ModelAction(payload, _services.Models.Select),
         "model.informal" => SetInformal(payload),
         "ui.set" => SetUi(payload),
-        "model.delete" => ModelAction(payload, _services.Models.Delete),
+        "model.delete" => DeleteModelAsync(payload),
         "model.cancel" => CancelModel(),
         "pack.export" => new { path = _services.Packs.Export() },
         "pack.open" => _services.Packs.Open(),
@@ -180,7 +180,7 @@ public sealed partial class UiBridge
         "quick.area" => RunQuick(_services.Quick.ExtraAreaAsync(payload?["index"]?.GetValue<int>() ?? 0)),
         "account.ping" => Box(_services.Account.PingAsync()),
         "account.state" => _services.Account.Status(),
-        "account.login" => Box(_services.Account.LoginAsync(Str(payload, "username"), Str(payload, "password"), payload?["remember"]?.GetValue<bool>() != false)),
+        "account.login" => Box(_services.Account.LoginAsync(Str(payload, "username"), Str(payload, "password"), payload?["remember"]?.GetValue<bool>() != false, Str(payload, "code"))),
         "account.register" => Box(_services.Account.RegisterAsync(Str(payload, "username"), Str(payload, "name"), Str(payload, "password"),
                                    Str(payload, "email"), payload?["consent"]?.GetValue<bool>() == true)),
         "account.forgot" => Box(_services.Account.ForgotAsync(Str(payload, "username"))),
@@ -189,6 +189,11 @@ public sealed partial class UiBridge
         "account.pull" => Box(_services.Account.PullAsync()),
         "account.push" => Box(_services.Account.PushAsync()),
         "account.delete" => Box(_services.Account.DeleteRemoteAsync()),
+        "account.password" => Box(_services.Account.ChangePasswordAsync(Str(payload, "current"), Str(payload, "password"))),
+        "account.sessions" => Box(_services.Account.SessionsAsync()),
+        "account.sessionClose" => Box(_services.Account.CloseSessionAsync(Str(payload, "id"))),
+        "account.twoStep" => Box(_services.Account.TwoStepAsync(Str(payload, "action"), Str(payload, "password"), Str(payload, "code"))),
+        "account.export" => Box(ExportAccountAsync()),
         "account.close" => Box(_services.Account.CloseAccountAsync(Str(payload, "password"))),
         "account.server" => Box(_services.Account.SetServerAsync(Str(payload, "server"))),
         _ => throw new ArgumentException($"Bilinmeyen istek: {type}"),
@@ -215,9 +220,9 @@ public sealed partial class UiBridge
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Geçmişi dışa aktar",
+            Title = Dil.T("Geçmişi dışa aktar", "Export history"),
             FileName = $"alachemin-gecmis-{DateTime.Now:yyyyMMdd-HHmm}.txt",
-            Filter = "Metin dosyası (*.txt)|*.txt",
+            Filter = Dil.T("Metin dosyası", "Text file") + " (*.txt)|*.txt",
             AddExtension = true,
         };
         if (dialog.ShowDialog() != true) return new { path = (string?)null };
@@ -228,6 +233,16 @@ public sealed partial class UiBridge
         });
         File.WriteAllText(dialog.FileName, string.Join(Environment.NewLine, lines) + Environment.NewLine, new System.Text.UTF8Encoding(true));
         Log.Info($"Geçmiş dışa aktarıldı: {Path.GetFileName(dialog.FileName)}");
+        return new { path = dialog.FileName };
+    }
+
+    /// <summary>Sunucudaki hesap verimi .json olarak kaydeder; vazgeçilirse path null döner.</summary>
+    private async Task<object> ExportAccountAsync()
+    {
+        var json = await _services.Account.ExportAsync();
+        var dialog = new Microsoft.Win32.SaveFileDialog { Title = Dil.T("Verilerimi indir", "Download my data"), FileName = "alachemin-verilerim.json", Filter = "JSON (*.json)|*.json", AddExtension = true };
+        if (dialog.ShowDialog() != true) return new { path = (string?)null };
+        await File.WriteAllTextAsync(dialog.FileName, json);
         return new { path = dialog.FileName };
     }
 
@@ -429,7 +444,7 @@ public sealed partial class UiBridge
         return _services.Models.Info();
     }
 
-    /// <summary>Görünüm (tema/vurgu/yoğunluk): yalnız bu üç alan yazılır, diğer ayarlara dokunulmaz.</summary>
+    /// <summary>Görünüm (tema/vurgu/yoğunluk) ve arayüz dili: yalnız bu alanlar yazılır, diğer ayarlara dokunulmaz.</summary>
     private AppSettings SetUi(JsonNode? payload)
     {
         var s = _services.Settings;
@@ -438,6 +453,7 @@ public sealed partial class UiBridge
             UiTheme = payload?["theme"]?.GetValue<string>() ?? s.UiTheme,
             UiAccent = payload?["accent"]?.GetValue<string>() ?? s.UiAccent,
             UiDensity = payload?["density"]?.GetValue<string>() ?? s.UiDensity,
+            UiLanguage = payload?["language"]?.GetValue<string>() ?? s.UiLanguage,
         });
         return _services.Settings;
     }

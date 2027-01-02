@@ -15,7 +15,10 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        Environment.CurrentDirectory = Environment.SystemDirectory; // açtığımız programlar program klasörünü çalışma klasörü olarak devralıp kilitlemesin
         DispatcherUnhandledException += OnUnhandled;
+        // Setup yeni sürümü yerine koyunca dener: pencere, ileti ve tek kopya denetimi olmadan çıkar
+        if (e.Args is ["--check"]) { _startupFailed = true; Shutdown(StartupGuard.Complete ? 0 : 1); return; }
         if (!StartupGuard.Run()) { _startupFailed = true; Shutdown(); return; }
         if (!TakeSingleInstance()) { _startupFailed = true; Shutdown(); return; }
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>

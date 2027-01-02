@@ -7,7 +7,7 @@ namespace Alachemin.App;
 
 /// <summary>
 /// Güncelleme: imzalı setup açık GitHub yayınından %LOCALAPPDATA%\Alachemin\updates altına iner (<see cref="Updater"/>); kullanıcı "Kur" deyince başlar,
-/// program kapanır, setup kurup yeniden açar. Kurulum olmazsa setup eski sürümü açar ve nedenini bırakır. Ayarlar ve modeller veri klasöründedir, değişmez.
+/// Windows yönetici izni sorar; verilirse setup programı kapatır, kurar ve yeniden açar. İzin verilmezse ya da kurulum olmazsa eski sürüm sürer ve nedeni yazar. Ayarlar veri klasöründe, modeller motor klasöründedir; ikisi de durur.
 /// </summary>
 public sealed class UpdateService
 {
@@ -60,11 +60,12 @@ public sealed class UpdateService
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Warn("Geçiş notu silinemedi: " + e.Message); }
     }
 
-    /// <summary>Setup'ı başlatır; çağıran uygulamayı kapatmalıdır.</summary>
-    public void Apply()
+    /// <summary>Setup'ı başlatır ve bekler. Kurulum yolundaysa setup bu programı kapatır (App.ListenForSetup); program açıkken bittiyse olmamıştır: nedeni hata olarak döner.</summary>
+    public async Task ApplyAsync()
     {
         if (IsDevBuild) throw new InvalidOperationException("Bu kopya setup'la kurulmamış; güncelleme için Alachemin-Kur dosyasını bir kez elle kur.");
         var p = Updater.Ready ?? throw new InvalidOperationException("Önce güncellemeyi indir.");
+        Process? process = null;
         Updater.Launch(setup =>
         {
             // Not yazılamazsa yalnız "Yenilikler" penceresi çıkmaz; önceki denemenin hata notu yeni sürümde görünmesin
@@ -74,9 +75,12 @@ public sealed class UpdateService
                 File.WriteAllText(TransitionPath, new UpdateTransition(AppServices.Version, p.Version.ToString(3), string.Join('\n', p.Notes)).ToJson(), new System.Text.UTF8Encoding(false));
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Warn("Geçiş notu yazılamadı: " + e.Message); }
-            try { Process.Start(new ProcessStartInfo(setup, "--sessiz --guncelle") { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() })!.Dispose(); }
+            try { process = Process.Start(new ProcessStartInfo(setup, "--sessiz --guncelle --bekliyor") { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() }); }
             catch (System.ComponentModel.Win32Exception e) { ClearTransition(); throw new InvalidOperationException("Windows kurulumu açmadı: " + e.Message, e); }
         });
-        Log.Info($"Güncelleme kuruluyor: {p.Version}; uygulama kapanıyor");
+        Log.Info($"Güncelleme kuruluyor: {p.Version}");
+        using (process) await process!.WaitForExitAsync();
+        await Task.Delay(2000); // setup kapanmamızı istediyse o sürsün
+        throw new InvalidOperationException(TakeFailure() ?? "Kurulum tamamlanmadı. Eski sürüm çalışmayı sürdürüyor.");
     }
 }

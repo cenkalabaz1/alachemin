@@ -40,7 +40,7 @@ Oyun penceresindeki İngilizce altyazıyı okuyup Türkçesini gösteren Windows
 
 ## Kurulum
 
-1. [Son sürümden](../../releases/latest) `Alachemin-Kur-<sürüm>.exe` dosyasını indir, çalıştır. Yönetici izni istemez, .NET kurmak gerekmez.
+1. [Son sürümden](../../releases/latest) `Alachemin-Kur-<sürüm>.exe` dosyasını indir, çalıştır. Program Files'a kurulur; Windows bir kez yönetici izni ister. .NET kurmak gerekmez.
 2. Görüntü kaynağını seç, altyazı alanını işaretle.
 3. Çeviri motorunu ayarla ve **Başlat**'a bas. Çevrimdışı model pakette yoktur, programın içinden indirilir.
 

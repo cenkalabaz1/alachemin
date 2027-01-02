@@ -273,7 +273,7 @@ public class QuickHotkeyTests
         }
         var d = HotkeyMap.Defaults();
         Assert.Equal(d.Count, d.Values.Distinct().Count());
-        Assert.Equal("Ctrl+Alt+E", d[HotkeyActions.Screen]);
+        Assert.Equal("Ctrl+Alt+F", d[HotkeyActions.Screen]);
     }
 
     [Fact]
@@ -283,6 +283,6 @@ public class QuickHotkeyTests
         var fixedMap = HotkeyMap.Sanitize(old);
         Assert.Equal("Ctrl+Alt+Z", fixedMap[HotkeyActions.Toggle]);
         Assert.Equal("Ctrl+Alt+A", fixedMap[HotkeyActions.FreeArea]);
-        Assert.Equal("Ctrl+Alt+1", fixedMap[HotkeyActions.Area1]);
+        Assert.Equal("Ctrl+Alt+F1", fixedMap[HotkeyActions.Area1]);
     }
 }

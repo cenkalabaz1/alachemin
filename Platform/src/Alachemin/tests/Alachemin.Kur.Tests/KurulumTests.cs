@@ -14,7 +14,7 @@ public sealed class KurulumTests : IDisposable
     public KurulumTests()
     {
         _yer = new(Path.Combine(_root, "Program"), Path.Combine(_root, "Veri"), Path.Combine(_root, "Masaustu"), Path.Combine(_root, "Baslat"), Path.Combine(_root, "kayit.dat"));
-        _k = new(_yer);
+        _k = new(_yer) { Calisir = _ => true };
         Directory.CreateDirectory(_yer.Veri);
         File.WriteAllText(Path.Combine(_yer.Veri, "settings.json"), "ayar");
     }

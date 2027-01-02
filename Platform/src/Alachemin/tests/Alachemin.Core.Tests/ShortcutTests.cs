@@ -45,17 +45,60 @@ public class HotkeyGestureTests
 public class HotkeyMapTests
 {
     [Fact]
-    public void Defaults_are_unique_and_keep_old_keys()
+    public void Defaults_are_unique()
     {
         var d = HotkeyMap.Defaults();
         Assert.Equal(HotkeyActions.All.Length, d.Count);
         Assert.Equal(d.Count, d.Values.Distinct().Count());
-        Assert.Equal("Ctrl+Alt+T", d[HotkeyActions.Toggle]);
+        Assert.Equal("Ctrl+Alt+B", d[HotkeyActions.Toggle]);
         Assert.Equal("Ctrl+Alt+H", d[HotkeyActions.Overlay]);
         Assert.Equal("Ctrl+Alt+R", d[HotkeyActions.Reset]);
-        Assert.Equal("Ctrl+Alt+P", d[HotkeyActions.Pause]);
+        Assert.Equal("Ctrl+Alt+D", d[HotkeyActions.Pause]);
         Assert.Equal("Ctrl+Alt+C", d[HotkeyActions.ClickThrough]);
-        Assert.Equal("Ctrl+Alt+O", d[HotkeyActions.Move]);
+        Assert.Equal("Ctrl+Alt+K", d[HotkeyActions.Move]);
+    }
+
+    [Fact]
+    public void Defaults_avoid_TabletDeck_and_Turkish_AltGr_characters()
+    {
+        // TabletDeck: G oyun modu, P hızlı panel, O odak. Türkçe Q'da AltGr (= Ctrl+Alt): Q @, E €, T ₺, S ß, 0 } 1 > 2 £ 3 # 4 $ 5 ½ 7 { 8 [ 9 ].
+        // Bilerek kalan: A (æ).
+        foreach (var (action, text) in HotkeyMap.Defaults())
+        {
+            var g = HotkeyGesture.Parse(text)!.Value;
+            if (g.Modifiers == (HotkeyGesture.Control | HotkeyGesture.Alt)) Assert.False("GPOQETS012345789".Contains((char)g.Key), action + " " + text);
+        }
+    }
+
+    [Fact]
+    public void Old_defaults_move_once_and_custom_keys_stay()
+    {
+        var old = new AppSettings
+        {
+            SchemaVersion = 1,
+            Shortcuts = new() { [HotkeyActions.Toggle] = "Ctrl+Alt+T", [HotkeyActions.Pause] = "Ctrl+Shift+F9", [HotkeyActions.Move] = "Ctrl+Alt+O", [HotkeyActions.Screen] = "Ctrl+Alt+E", [HotkeyActions.Reset] = "Ctrl+Alt+K",
+                [HotkeyActions.Area1] = "Ctrl+Alt+1", [HotkeyActions.Area2] = "Ctrl+Alt+2", [HotkeyActions.Area3] = "Ctrl+Alt+9" },
+        }.Sanitized();
+        Assert.Equal("Ctrl+Alt+B", old.Shortcuts[HotkeyActions.Toggle]);
+        Assert.Equal("Ctrl+Alt+F", old.Shortcuts[HotkeyActions.Screen]);
+        Assert.Equal("Ctrl+Alt+F1", old.Shortcuts[HotkeyActions.Area1]);
+        Assert.Equal("Ctrl+Alt+F2", old.Shortcuts[HotkeyActions.Area2]);
+        Assert.Equal("Ctrl+Alt+9", old.Shortcuts[HotkeyActions.Area3]);
+        Assert.Equal("Ctrl+Shift+F9", old.Shortcuts[HotkeyActions.Pause]);
+        Assert.Equal("Ctrl+Alt+K", old.Shortcuts[HotkeyActions.Reset]); // kullanıcınınki kalır
+        Assert.Equal("Ctrl+Alt+O", old.Shortcuts[HotkeyActions.Move]);  // yeni tuşu dolu: eskisi kalır
+        // Yükseltmeden sonra eski tuşu bilerek seçen kullanıcıya dokunulmaz.
+        var chosen = (old with { Shortcuts = new(old.Shortcuts) { [HotkeyActions.Toggle] = "Ctrl+Alt+T" } }).Sanitized();
+        Assert.Equal("Ctrl+Alt+T", chosen.Shortcuts[HotkeyActions.Toggle]);
+    }
+
+    [Fact]
+    public void Old_defaults_coming_from_account_move_too()
+    {
+        var personal = new System.Text.Json.Nodes.JsonObject { ["shortcuts"] = new System.Text.Json.Nodes.JsonObject { ["pause"] = "Ctrl+Alt+P", ["move"] = "Ctrl+Alt+Z" } };
+        var s = Alachemin.Core.Account.PersonalSettings.Apply(new AppSettings(), personal);
+        Assert.Equal("Ctrl+Alt+D", s.Shortcuts[HotkeyActions.Pause]);
+        Assert.Equal("Ctrl+Alt+Z", s.Shortcuts[HotkeyActions.Move]);
     }
 
     [Fact]
@@ -76,9 +119,9 @@ public class HotkeyMapTests
     public void Sanitize_duplicate_goes_back_to_default()
     {
         // Pause, Toggle'ın tuşunu istiyor: Toggle önce işlenir, Pause varsayılanına döner.
-        var s = HotkeyMap.Sanitize(new Dictionary<string, string> { [HotkeyActions.Pause] = "Ctrl+Alt+T" });
-        Assert.Equal("Ctrl+Alt+T", s[HotkeyActions.Toggle]);
-        Assert.Equal("Ctrl+Alt+P", s[HotkeyActions.Pause]);
+        var s = HotkeyMap.Sanitize(new Dictionary<string, string> { [HotkeyActions.Pause] = "Ctrl+Alt+B" });
+        Assert.Equal("Ctrl+Alt+B", s[HotkeyActions.Toggle]);
+        Assert.Equal("Ctrl+Alt+D", s[HotkeyActions.Pause]);
         Assert.Equal(s.Count, s.Values.Distinct().Count());
     }
 
@@ -88,9 +131,9 @@ public class HotkeyMapTests
         // Toggle, Pause'un varsayılanını alıyor; Pause da aynı tuşu istiyor ve varsayılanı da o: tuşsuz kalır.
         var s = HotkeyMap.Sanitize(new Dictionary<string, string>
         {
-            [HotkeyActions.Toggle] = "Ctrl+Alt+P", [HotkeyActions.Pause] = "Ctrl+Alt+P",
+            [HotkeyActions.Toggle] = "Ctrl+Alt+D", [HotkeyActions.Pause] = "Ctrl+Alt+D",
         });
-        Assert.Equal("Ctrl+Alt+P", s[HotkeyActions.Toggle]);
+        Assert.Equal("Ctrl+Alt+D", s[HotkeyActions.Toggle]);
         Assert.Equal("", s[HotkeyActions.Pause]);
     }
 
@@ -102,14 +145,14 @@ public class HotkeyMapTests
         Assert.NotNull(HotkeyMap.Check(cur, HotkeyActions.Pause, "P"));
         Assert.NotNull(HotkeyMap.Check(cur, "bogus", "Ctrl+Alt+Q"));
         Assert.Null(HotkeyMap.Check(cur, HotkeyActions.Pause, "Ctrl+Alt+Q"));
-        Assert.Null(HotkeyMap.Check(cur, HotkeyActions.Pause, "Ctrl+Alt+P")); // kendi tuşu çakışma değil
+        Assert.Null(HotkeyMap.Check(cur, HotkeyActions.Pause, "Ctrl+Alt+D")); // kendi tuşu çakışma değil
     }
 
     [Fact]
     public void AppSettings_sanitize_repairs_hotkeys_and_stream_background()
     {
         var s = (new AppSettings { Shortcuts = new() { [HotkeyActions.Move] = "x" }, StreamBackground = "pink" }).Sanitized();
-        Assert.Equal("Ctrl+Alt+O", s.Shortcuts[HotkeyActions.Move]);
+        Assert.Equal("Ctrl+Alt+K", s.Shortcuts[HotkeyActions.Move]);
         Assert.Equal("green", s.StreamBackground);
         Assert.Equal("blue", (new AppSettings { StreamBackground = "blue" }).Sanitized().StreamBackground);
         Assert.True(new AppSettings().OverlayClickThrough);

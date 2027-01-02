@@ -150,7 +150,7 @@ public sealed class FreezeSelectWindow : Window
         };
         var hint = new TextBlock
         {
-            Text = "Çevrilecek yazının üstünde fareyle bir dikdörtgen sürükle · Esc: vazgeç",
+            Text = Dil.T("Çevrilecek yazının üstünde fareyle bir dikdörtgen sürükle · Esc: vazgeç", "Drag a rectangle over the text to translate · Esc: cancel"),
             Foreground = Brushes.White, FontSize = 14, Margin = new Thickness(14, 10, 0, 0),
             HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false,
         };

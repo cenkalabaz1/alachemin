@@ -25,6 +25,7 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <Compile Include="..\Alachemin.Core\Update\InstallSignals.cs" Link="InstallSignals.cs" />
+    <Compile Include="..\Alachemin.Core\Models\ModelSpec.cs" Link="ModelSpec.cs" />
     <EmbeddedResource Include="..\Alachemin.App\Assets\alachemin.ico" LogicalName="simge.ico" />
     <EmbeddedResource Include="$(ProgramYuku)" LogicalName="program.zip" WithCulture="false" Condition="'$(ProgramYuku)' != ''" />
   </ItemGroup>

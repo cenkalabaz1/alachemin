@@ -1,6 +1,6 @@
-Alachemin 1.0.5
+Alachemin 1.0.7
 
-1. Alachemin-Kur-1.0.5.exe dosyasını çalıştır. Yönetici izni istemez.
+1. Alachemin-Kur-1.0.7.exe dosyasını çalıştır. Program Files'a kurulur; Windows bir kez yönetici izni ister.
 2. Masaüstündeki Alachemin'i aç.
 
 Gerekenler:
@@ -12,7 +12,7 @@ Gerekenler:
 Hesap ve sunucu isteğe bağlıdır; program onlarsız tam çalışır.
 Yeni sürüm üst çubuktaki Sürüm düğmesinde görünür.
 
-Kaldırma: Windows Ayarlar > Uygulamalar. Ayarların silinmez.
+Kaldırma: Windows Ayarlar > Uygulamalar. Ayarların ve indirdiğin çeviri motoru, işaretlemezsen silinmez.
 
 Kurulum dosyalarında Windows yayımcı imzası yoktur; Windows "tanınmayan yayımcı" uyarısı gösterebilir.
 İnen dosyanın bozulmadığını SHA256SUMS.txt ile denetleyebilirsin.

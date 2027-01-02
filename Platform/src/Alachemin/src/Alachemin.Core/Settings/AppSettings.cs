@@ -51,7 +51,9 @@ public enum OutputTargets
 /// </summary>
 public sealed record AppSettings
 {
-    public int SchemaVersion { get; init; } = 1;
+    /// <summary>2: kısayol varsayılanları değişti (1.0.7). Küçük sürümlü kayıt <see cref="Sanitized"/>'da bir kez yükseltilir.</summary>
+    public int SchemaVersion { get; init; } = CurrentSchema;
+    private const int CurrentSchema = 2;
 
     /// <summary>Okunacak pencerenin başlığı (yakalama seçimi; tutamaç oturumlar arası saklanmaz).</summary>
     public string? SourceWindowTitle { get; init; }
@@ -110,7 +112,7 @@ public sealed record AppSettings
     /// <summary>Katman fare tıklamalarını oyuna geçirir (varsayılan açık). Kapalıyken katman fareyi alır.</summary>
     public bool OverlayClickThrough { get; init; } = true;
 
-    /// <summary>Eylem → tuş birleşimi ("Ctrl+Alt+T"); bkz. <see cref="HotkeyActions"/>. Eksik/geçersiz olan varsayılana döner.</summary>
+    /// <summary>Eylem → tuş birleşimi ("Ctrl+Alt+B"); bkz. <see cref="HotkeyActions"/>. Eksik/geçersiz olan varsayılana döner.</summary>
     public Dictionary<string, string> Shortcuts { get; init; } = HotkeyMap.Defaults();
 
     /// <summary>Pencereyi kapatınca uygulama sistem tepsisine küçülür (varsayılan kapalı).</summary>
@@ -199,10 +201,12 @@ public sealed record AppSettings
         DubbingOptions = (DubbingOptions ?? new DubbingSettings()).Sanitized(),
         Profiles = SanitizedProfiles(),
         CustomBand = CustomBand?.Normalized(),
-        Shortcuts = HotkeyMap.Sanitize(Shortcuts),
+        SchemaVersion = Math.Max(SchemaVersion, CurrentSchema),
+        Shortcuts = HotkeyMap.Sanitize(SchemaVersion < CurrentSchema ? HotkeyMap.Upgrade(Shortcuts) : Shortcuts),
         StreamBackground = StreamChroma.IsKnown(StreamBackground) ? StreamBackground : "green",
         Placement = Enum.IsDefined(Placement) ? Placement : OverlayPlacement.Above,
         ServerPort = ServerPort is >= 1024 and <= 65535 ? ServerPort : 47811,
+        UiLanguage = UiLanguage == "en" ? "en" : "tr",
         UiTheme = UiTheme is "dark" or "light" or "system" ? UiTheme : "dark",
         UiAccent = UiAccents.Contains(UiAccent) ? UiAccent : "sunset",
         UiDensity = UiDensity is "comfortable" or "compact" ? UiDensity : "comfortable",

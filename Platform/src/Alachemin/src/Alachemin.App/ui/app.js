@@ -27,12 +27,25 @@ host?.addEventListener("message", (e) => {
   msg.ok ? p.resolve(msg.result) : p.reject(new Error(msg.error || "Bilinmeyen hata"));
 });
 
+dilYukle(); // ekran gelen yazılar seçilen dile çevrilir (dil.js)
+
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
+/** Kullanıcının verisi (oyun, pencere, dosya adı…): arayüz dili değişse de çevrilmez. */
+function veri(text) {
+  const n = document.createElement("span");
+  n.translate = false;
+  n.textContent = text;
+  return n;
+}
+const sor = (text) => confirm(cevir(text)); // onay penceresi sayfada değildir, kendiliğinden çevrilmez
+const SAYI = DIL === "en" ? "en-GB" : "tr-TR";
+
+/** text: yazı ya da [yazı, veri(ad), …] */
 function toast(text, isError = false) {
   const t = $("#toast");
-  t.textContent = text;
+  t.replaceChildren(...[text].flat());
   t.classList.toggle("err", isError);
   t.classList.add("show");
   clearTimeout(toast.timer);
@@ -217,6 +230,7 @@ async function loadWindows() {
       b.innerHTML = '<span class="t"></span><span class="s"></span><span class="p"></span>';
       b.querySelector(".t").textContent = w.title;
       const screen = w.process === "ekran";
+      b.querySelector(".t").translate = b.querySelector(".p").translate = screen; // pencere adı çevrilmez
       b.classList.toggle("screen", screen);
       b.querySelector(".p").textContent = screen ? "tüm ekran" : w.process;
       b.querySelector(".s").textContent = w.minimized ? "simge durumunda" : `${w.width}×${w.height}`;
@@ -235,7 +249,7 @@ async function selectWindow(w, el) {
     renderCapture(r.status);
     renderChecks();
     refreshGameBar();
-    toast(`Kaynak: ${w.title}`);
+    toast(["Kaynak: ", veri(w.title)]);
   } catch (err) { toast(err.message, true); }
 }
 
@@ -370,6 +384,7 @@ on("ocr.lines", (d) => {
   for (const l of d.lines) {
     const div = document.createElement("div");
     div.className = "l";
+    div.translate = false;
     div.textContent = l.text;
     box.appendChild(div);
   }
@@ -418,7 +433,8 @@ const isDefaultArea = (a) => a.left === 0.12 && a.top === 0.64 && a.right === 0.
 function renderQuick() {
   if (!settings) return;
   $("#qSource").textContent = settings.sourceWindowTitle || "Seçilmedi";
-  $("#homeWait").textContent = settings.sourceWindowTitle ? `"${settings.sourceWindowTitle}" açılınca görüntüsü burada görünür.` : "Görüntü kaynağını seçince oyunun görüntüsü burada görünür.";
+  $("#qSource").translate = !settings.sourceWindowTitle;
+  $("#homeWait").replaceChildren(...(settings.sourceWindowTitle ? [veri(`"${settings.sourceWindowTitle}"`), " açılınca görüntüsü burada görünür."] : ["Görüntü kaynağını seçince oyunun görüntüsü burada görünür."]));
   $("#qArea").textContent = !settings.subtitleArea ? "İşaretlenmedi" : isDefaultArea(settings.subtitleArea) ? "Varsayılan: ekranın altı" : "İşaretlendi";
   $("#qLook").title = `${PLACE_LABEL[settings.placement] || settings.placement || "—"} · %${settings.overlayScale ?? 100}`;
 }
@@ -526,6 +542,18 @@ $("#saveTranslate").addEventListener("click", async () => {
 $("#offlineOpen").addEventListener("click", () => showPart("translate", "modeller"));
 // Birden çok model: OPUS-MT (hızlı, küçük), TranslateGemma 4B/12B (daha doğal, büyük). Biri seçilir, diğerleri durur.
 let modelInfo = null;
+/** Silme onayı: ad, boyut, kullanılıp kullanılmadığı. Esc, kapatma ve varsayılan düğme vazgeçer. */
+function modelSilinsin(x, size) {
+  const d = $("#delDialog");
+  $("#delName").textContent = x.name;
+  $("#delSize").textContent = size;
+  $("#delUsed").hidden = !(settings?.translator === "Offline" && x.id === modelInfo.selected);
+  d.returnValue = "";
+  return new Promise((tamam) => {
+    d.addEventListener("close", () => tamam(d.returnValue === "delete"), { once: true });
+    d.showModal();
+  });
+}
 function renderModel(m) {
   modelInfo = m;
   $("#informalChk").checked = !!m.informal;
@@ -550,7 +578,7 @@ function renderModel(m) {
     row.querySelector(".bar span").style.width = pct + "%"; // CSP: satır içi style yasak, CSSOM serbest
     row.querySelector("b").textContent = x.name;
     row.querySelector(".pill").textContent = x.id === m.selected ? (x.installed ? "Kullanılıyor" : "Seçili, indirilmedi") : x.installed ? "Kurulu" : size;
-    row.querySelector(".m-hint").textContent = busy ? `İndiriliyor: ${m.doneMb} / ${x.totalMb} MB (%${pct})` : x.hint;
+    row.querySelector(".m-hint").textContent = busy && m.placing ? "Yerine konuyor. Windows yönetici izni isteyecek; büyük modelde birkaç dakika sürebilir." : busy ? `İndiriliyor: ${m.doneMb} / ${x.totalMb} MB (%${pct})` : x.hint;
     row.querySelector(".m-lic").textContent = "Lisans: " + x.license;
     const act = row.querySelector(".m-act");
     const btn = (label, fn, cls = "ghost small") => {
@@ -559,13 +587,11 @@ function renderModel(m) {
       b.addEventListener("click", async () => { try { renderModel(await fn()); } catch (err) { toast(err.message, true); } });
       act.append(b);
     };
-    if (busy) btn("Durdur", () => call("model.cancel"));
-    else if (!x.installed && !m.downloading) btn(`İndir (${size})`, () => call("model.download", { id: x.id }));
+    if (busy && m.placing) { /* yarıda kesilmez */ }
+    else if (busy) btn("Durdur", () => call("model.cancel"));
+    else if (!x.installed && !m.downloading) btn(x.waiting ? "Yeniden dene" : `İndir (${size})`, () => call("model.download", { id: x.id }));
     if (x.id !== m.selected) btn("Bunu kullan", () => call("model.select", { id: x.id }));
-    if (x.installed) btn("Sil", () => {
-      if (!confirm(`${x.name} dosyaları silinsin mi? (${size}; tekrar indirmek gerekir)`)) return Promise.resolve(modelInfo);
-      return call("model.delete", { id: x.id });
-    });
+    if (x.installed) btn("Sil", async () => (await modelSilinsin(x, size)) ? call("model.delete", { id: x.id }) : modelInfo);
     return row;
   }));
   renderChecks();
@@ -666,6 +692,7 @@ function renderDub(d) {
     row.className = "row try";
     const label = document.createElement("span");
     label.textContent = name;
+    label.translate = false;
     label.style.minWidth = "90px";
     const sel = document.createElement("select");
     sel.dataset.speaker = name;
@@ -747,6 +774,7 @@ function glossaryRow(term = { source: "", target: "" }) {
 let glossaryShown = ""; // son çizilen hâl: formda kaydedilmemiş terim var mı
 function renderGlossary(g) {
   $("#glossaryGame").textContent = g.game ? `— ${g.game}` : "— genel (oyun adı yok)";
+  $("#glossaryGame").translate = !g.game;
   const box = $("#glossaryRows");
   box.innerHTML = "";
   for (const t of g.terms) box.appendChild(glossaryRow(t));
@@ -863,7 +891,7 @@ $("#tryBtn").addEventListener("click", async () => {
   $("#tryBtn").disabled = true;
   try {
     const r = await call("translate.test", { text: $("#tryText").value });
-    out.textContent = `${r.text}  —  ${r.engine}, ${r.ms} ms${r.terms ? `, sözlükten ${r.terms} terim` : ""}`;
+    out.replaceChildren(veri(`${r.text}  —  ${r.engine}, ${r.ms} ms`), r.terms ? `, sözlükten ${r.terms} terim` : "");
   } catch (err) {
     out.textContent = err.message;
     out.classList.add("err");
@@ -872,6 +900,13 @@ $("#tryBtn").addEventListener("click", async () => {
 
 // --- Canlı oturum ---
 let sessionRunning = false;
+/** Canlı satır: kind "text" oyunun metnidir ve çevrilmez; "none", "wait", "busy", "error" arayüz yazısıdır. */
+function setHeroLine(kind, text) {
+  const line = $("#heroLine");
+  line.dataset.kind = kind;
+  line.translate = kind !== "text";
+  line.textContent = text;
+}
 
 function renderSession(running) {
   sessionRunning = running;
@@ -880,7 +915,7 @@ function renderSession(running) {
   $("#startBtn").classList.toggle("danger", running);
   $("#heroState").textContent = running ? "Çeviriyor" : "Durdu";
   $("#heroState").classList.toggle("live", running);
-  if (!running && $("#heroLine").textContent === "Altyazı bekleniyor…") $("#heroLine").textContent = "Henüz çeviri yok.";
+  if (!running && $("#heroLine").dataset.kind === "wait") setHeroLine("none", "Henüz çeviri yok.");
   $("#statusDot").classList.toggle("live", running);
   $("#statusText").textContent = running ? "Çeviriyor" : "Kapalı";
   $("#statusBtn").classList.toggle("live", running);
@@ -892,11 +927,11 @@ function renderSession(running) {
 }
 
 function renderSubtitle(s) {
-  queueMicrotask(() => { const l = document.getElementById("gpLine"); if (l) l.textContent = $("#heroLine").textContent; const m = document.getElementById("gpMeta"); if (m) m.textContent = $("#heroMeta").textContent; });
+  queueMicrotask(() => { const l = document.getElementById("gpLine"); if (l) { l.translate = $("#heroLine").translate; l.textContent = $("#heroLine").textContent; } const m = document.getElementById("gpMeta"); if (m) m.textContent = $("#heroMeta").textContent; });
   if (!s || s.status === "Empty") {
     $("#heroSrc").textContent = "";
     $("#heroMeta").textContent = "";
-    if (sessionRunning) $("#heroLine").textContent = "Altyazı bekleniyor…";
+    if (sessionRunning) setHeroLine("wait", "Altyazı bekleniyor…");
     $("#heroLine").classList.remove("err", "pending");
     return;
   }
@@ -905,9 +940,9 @@ function renderSubtitle(s) {
   const line = $("#heroLine");
   line.classList.toggle("err", s.status === "Failed");
   line.classList.toggle("pending", s.status === "Translating");
-  if (s.status === "Failed") line.textContent = s.error;
-  else if (s.status === "Translating") line.textContent = s.target ? who + s.target : "Çevriliyor…";
-  else line.textContent = who + s.target;
+  if (s.status === "Failed") setHeroLine("error", s.error);
+  else if (s.status === "Translating" && !s.target) setHeroLine("busy", "Çevriliyor…");
+  else setHeroLine("text", who + s.target);
   $("#heroMeta").textContent = s.status === "Ready"
     ? `${s.engine} · ${s.fromCache ? "önbellekten" : s.milliseconds + " ms"}`
     : "";
@@ -997,7 +1032,9 @@ $("#hotkeysReset").addEventListener("click", async () => {
   catch (err) { toast(err.message, true); }
 });
 
+let outputs = {}; // son çıkış durumu; düğmeler yazıya değil buna bakar
 function renderOutputs(st) {
+  outputs = st;
   $("#overlayOn").checked = !!st.overlay;
   $("#clickThroughOn").checked = !!st.clickThrough;
   $("#moveOverlayBtn span").textContent = st.editing ? "Konumlandırmayı bitir" : "Katmanı konumlandır";
@@ -1086,6 +1123,7 @@ async function boot() {
     $("#aboutVersion").textContent = info.version;
     $("#dataFolder").textContent = info.dataFolder;
     settings = await call("settings.get");
+    if (dilEsitle()) return;
     homePreview();
     renderView();
     renderLook();
@@ -1106,10 +1144,40 @@ async function boot() {
     renderTv(await call("tv.info"));
     renderModel(await call("model.info"));
     $("#packMe").textContent = (await call("pack.me")).fingerprint;
+    const sayfa = sessionStorage.getItem("sayfa"); // dil değişmeden önce açık olan sayfa
+    sessionStorage.removeItem("sayfa");
+    if (sayfa && currentPage === "home") openPage(sayfa);
   } catch (err) {
     toast(err.message, true);
   }
 }
+
+// --- Arayüz dili (TR | EN): üst çubukta ve Ayarlar → Uygulama'da. Oyun çevirisinin dili değildir. ---
+// Seçim hem burada (localStorage) hem uygulama ayarında durur; tepsi ve katman yazıları da ona uyar.
+for (const b of $$("[data-dil]")) {
+  b.setAttribute("aria-pressed", String(b.dataset.dil === DIL));
+  b.addEventListener("click", async () => {
+    if (b.dataset.dil === DIL) return;
+    sessionStorage.setItem("sayfa", currentPage); // ayar olayı (dilEsitle) sayfayı bizden önce yenileyebilir
+    try {
+      if (host) {
+        await endCapture(); // yakalama sürüyorsa kısayollar bırakılmış kalmasın
+        if (currentPage === "source") leaveSource();
+        await call("ui.set", { language: b.dataset.dil });
+      }
+      dilSec(b.dataset.dil);
+    } catch (err) { toast(err.message, true); }
+  });
+}
+/** Uygulama ayarındaki dil (hesaptan da gelebilir) ekrandakinden farklıysa sayfayı o dille açar. */
+function dilEsitle() {
+  const d = settings?.uiLanguage === "en" ? "en" : "tr";
+  if (d === DIL) return false;
+  try { localStorage.setItem("dil", d); if (localStorage.getItem("dil") !== d) return false; } catch { return false; }
+  location.reload();
+  return true;
+}
+on("settings.changed", dilEsitle);
 
 boot();
 
@@ -1150,7 +1218,7 @@ function renderHealth(h) {
 }
 
 on("health", renderHealth);
-on("source.recovered", (d) => toast(`Kaynak pencere yeniden bulundu: ${d.title}`));
+on("source.recovered", (d) => toast(["Kaynak pencere yeniden bulundu: ", veri(d.title)]));
 
 $("#problemClose").addEventListener("click", () => { problemDismissed = $("#problemCard").dataset.key; $("#problemCard").hidden = true; });
 $("#problemReconnect").addEventListener("click", async () => {
@@ -1244,9 +1312,9 @@ function renderLook() {
   $("#tmCps").value = tm.charsPerSecond;
   $("#tmHold").value = tm.holdSeconds;
   paintLook(st);
-  $("#lkProfile").textContent = settings.gameName
-    ? `Görünüm, yerleşim ve altyazı alanı "${settings.gameName}" oyununun profilinde saklanır; Ayarlar → Çeviri ve sözlük'te oyun adını değiştirince o oyunun profili yüklenir.`
-    : "Oyun adı boş: bu ayarlar genel profildir. Ayarlar → Çeviri ve sözlük'e oyun adı yazarsan görünüm o oyuna özel saklanır.";
+  $("#lkProfile").replaceChildren(...(settings.gameName
+    ? ["Görünüm, yerleşim ve altyazı alanı ", veri(`"${settings.gameName}"`), " oyununun profilinde saklanır; Ayarlar → Çeviri ve sözlük'te oyun adını değiştirince o oyunun profili yüklenir."]
+    : ["Oyun adı boş: bu ayarlar genel profildir. Ayarlar → Çeviri ve sözlük'e oyun adı yazarsan görünüm o oyuna özel saklanır."]));
 }
 
 let lookTimer = 0;
@@ -1315,9 +1383,9 @@ function renderHistory() {
     const row = document.createElement("div"); row.className = "hist-row";
     const t = document.createElement("span"); t.className = "hist-time"; t.textContent = histTime(h.time);
     const body = document.createElement("div");
-    const tr = document.createElement("div"); tr.className = "hist-tr";
+    const tr = document.createElement("div"); tr.className = "hist-tr"; tr.translate = false;
     tr.textContent = (h.speaker ? h.speaker + ": " : "") + h.target;
-    const src = document.createElement("div"); src.className = "hist-src"; src.textContent = h.source;
+    const src = document.createElement("div"); src.className = "hist-src"; src.translate = false; src.textContent = h.source;
     const meta = document.createElement("div"); meta.className = "hist-meta";
     for (const text of [h.engine, h.milliseconds ? h.milliseconds + " ms" : ""]) {
       if (!text) continue;
@@ -1347,7 +1415,7 @@ async function loadHistory() { try { history = await call("history.get"); render
 $("#histSearch").addEventListener("input", renderHistory);
 $("#histSource").addEventListener("change", renderHistory);
 $("#histClear").addEventListener("click", async () => {
-  if (!history.length || !confirm("Geçmişteki tüm satırlar silinsin mi?")) return;
+  if (!history.length || !sor("Geçmişteki tüm satırlar silinsin mi?")) return;
   try { await call("history.clear"); history = []; renderHistory(); } catch (err) { toast(err.message, true); }
 });
 $("#histExport").addEventListener("click", async () => {
@@ -1361,6 +1429,7 @@ function renderGameHistory() {
   for (const h of history.slice(0, 8)) {
     const row = document.createElement("div");
     row.className = "gp-hist-row";
+    row.translate = false;
     const src = document.createElement("small"); src.className = "muted"; src.textContent = (h.speaker ? h.speaker + ": " : "") + h.source;
     const tr = document.createElement("span"); tr.textContent = h.target;
     row.append(tr, src);
@@ -1378,20 +1447,18 @@ $("#clickThroughOn").addEventListener("change", async (e) => {
 
 $("#moveOverlayBtn").addEventListener("click", async () => {
   try {
-    const editing = $("#moveOverlayBtn span").textContent.startsWith("Konumlandırmayı bitir");
-    renderOutputs(await call("overlay.edit", { on: !editing }));
+    renderOutputs(await call("overlay.edit", { on: !outputs.editing }));
   } catch (err) { toast(err.message, true); }
 });
 
 $("#pauseBtn").addEventListener("click", async () => {
-  try { renderOutputs(await call("session.pause", { on: $("#pauseBtn span").textContent === "Duraklat" })); }
+  try { renderOutputs(await call("session.pause", { on: !outputs.paused })); }
   catch (err) { toast(err.message, true); }
 });
 
 $("#demoBtn").addEventListener("click", async () => {
   try {
-    const running = $("#demoBtn span").textContent === "Denemeyi durdur";
-    const st = await call(running ? "session.stop" : "demo.start");
+    const st = await call(outputs.demo ? "session.stop" : "demo.start");
     renderSession(st.running);
     renderSubtitle(st.current);
     renderOutputs(st);
@@ -1464,9 +1531,9 @@ $("#offlineThreads").addEventListener("change", async (e) => {
 
 // Ana sayfa sayaçları: satır çevrilince olayla, ana sayfadayken 3 sn'de bir (satır/dk zamanla düşer).
 function renderStats(s) {
-  $("#stLpm").textContent = s.lines ? s.linesPerMinute.toLocaleString("tr", { maximumFractionDigits: 1 }) : "—";
+  $("#stLpm").textContent = s.lines ? s.linesPerMinute.toLocaleString(SAYI, { maximumFractionDigits: 1 }) : "—";
   $("#stAvg").textContent = s.averageMs ? s.averageMs + " ms" : "—";
-  $("#stCache").textContent = s.lines ? "%" + s.cacheHitPercent : "—";
+  $("#stCache").textContent = s.lines ? (DIL === "en" ? s.cacheHitPercent + "%" : "%" + s.cacheHitPercent) : "—";
 }
 async function refreshStats() { try { renderStats(await call("stats.get")); } catch { /* köprü yok */ } }
 on("stats", renderStats);
@@ -1535,7 +1602,7 @@ $("#obsOn").addEventListener("change", () => hideQr($("#obsQrBtn"), $("#obsQr"))
 
 // Güvenlik duvarı: yalnız düğmeye basılınca ve onaydan sonra.
 $("#fwBtn").addEventListener("click", async () => {
-  if (!confirm("Windows Güvenlik Duvarı'na, bu uygulamanın portu için yalnız ÖZEL ağda gelen bağlantıya izin veren bir kural eklenecek.\n\nWindows yönetici onayı isteyecek. Devam edilsin mi?")) return;
+  if (!sor("Windows Güvenlik Duvarı'na, bu uygulamanın portu için yalnız ÖZEL ağda gelen bağlantıya izin veren bir kural eklenecek.\n\nWindows yönetici onayı isteyecek. Devam edilsin mi?")) return;
   $("#fwBtn").disabled = true;
   $("#fwMsg").textContent = "Yönetici onayı bekleniyor…";
   try { const r = await call("firewall.add"); $("#fwMsg").textContent = r.message; toast(r.message, !r.ok); }
@@ -1568,6 +1635,7 @@ function drawRegionBoxes(drag) {
     d.style.width = `${(a.right - a.left) * b.w}px`;
     d.style.height = `${(a.bottom - a.top) * b.h}px`;
     const s = document.createElement("span");
+    s.translate = false;
     s.textContent = `${i + 1} · ${r.name}`;
     d.appendChild(s);
     prev.appendChild(d);
@@ -1678,10 +1746,11 @@ function libCard(title, lines, tagText, tagLive) {
   head.className = "lib-head";
   const b = document.createElement("b");
   b.textContent = title;
+  b.translate = false;
   head.append(b);
   if (tagText) { const t = document.createElement("span"); t.className = "tag" + (tagLive ? " live" : ""); t.textContent = tagText; head.append(t); }
   card.append(head);
-  for (const l of lines) { const p = document.createElement("p"); p.className = "muted"; p.textContent = l; card.append(p); }
+  for (const l of lines) { const p = document.createElement("p"); p.className = "muted"; p.append(...[l].flat()); card.append(p); }
   const bar = document.createElement("div");
   bar.className = "toolbar";
   card.append(bar);
@@ -1731,7 +1800,7 @@ function renderLibrary(lib) {
     libButton(bar, g.active && sessionRunning ? "Durdur" : "Başlat", "primary", async () => { await useGame(g.name); await toggleSession(); renderLibrary(await call("library.list")); });
     libButton(bar, "Aç", "secondary", async () => { await useGame(g.name); openPage("game"); });
     libButton(bar, "Sil", "quiet", async () => {
-      if (!confirm(`"${g.name}" kütüphaneden silinsin mi? Görünüm profili silinir; sözlük dosyası diskte kalır.`)) return;
+      if (!sor(`"${g.name}" kütüphaneden silinsin mi? Görünüm profili silinir; sözlük dosyası diskte kalır.`)) return;
       await afterLibrary(await call("library.delete", { key: g.key }));
     });
     gs.append(card);
@@ -1747,15 +1816,16 @@ function renderBuiltin(list) {
   bi.replaceChildren();
   for (const g of list) {
     const full = g.installed >= g.terms;
-    const { card, bar } = libCard(g.name, [g.description, `${g.terms} terim · sürüm ${g.version} · oyun: ${g.game}`, "Kaynak: " + (g.origin || "Uygulama")].filter(Boolean), full ? "Kurulu" : g.installed > 0 ? `${g.installed}/${g.terms}` : "Kurulu değil", full);
+    const { card, bar } = libCard(g.name, [g.description, [`${g.terms} terim · sürüm ${g.version} · `, "oyun: ", veri(g.game)], "Kaynak: " + (g.origin || "Uygulama")].filter(Boolean), full ? "Kurulu" : g.installed > 0 ? `${g.installed}/${g.terms}` : "Kurulu değil", full);
     libButton(bar, full ? "Bu oyuna geç" : g.installed > 0 ? "Güncelle" : "Kur", "primary", async () => {
       const r = await call("library.install", { id: g.id });
-      toast(r.added > 0 ? `${r.added} terim eklendi; oyun: ${r.settings.gameName}.` : `Sözlük güncel; oyun: ${r.settings.gameName}.`);
+      toast([r.added > 0 ? `${r.added} terim eklendi; oyun: ` : "Sözlük güncel; oyun: ", veri(r.settings.gameName + ".")]);
       await afterLibrary(r);
       if (currentPage === "glossaries") loadGlossaries();
     });
+    if (!g.user) card.querySelector("b").translate = true; // uygulamayla gelen sözlüğün adı arayüz yazısıdır
     if (g.user) libButton(bar, "Kaldır", "quiet", async () => {
-      if (!confirm(`"${g.name}" kütüphanesi kaldırılsın mı? Kurulmuş terimler oyunun sözlüğünde kalır.`)) return;
+      if (!sor(`"${g.name}" kütüphanesi kaldırılsın mı? Kurulmuş terimler oyunun sözlüğünde kalır.`)) return;
       const r = await call("library.remove", { id: g.id }); renderBuiltin(r.library.builtin || []);
     });
     bi.append(card);
@@ -1766,8 +1836,10 @@ function renderBuiltin(list) {
 function renderLastGame() {
   const name = settings?.gameName || "";
   const item = libraryCache?.items?.find((i) => i.active);
+  $("#lgName").translate = !name;
   $("#lgName").textContent = name || "Henüz oyun seçilmedi";
   $("#statusGame").textContent = name;
+  $("#lgSub").translate = !settings?.sourceWindowTitle;
   $("#lgSub").textContent = "· " + (settings?.sourceWindowTitle || (name ? "Görüntü kaynağı seçilmedi" : "Kütüphaneden bir oyun seç ya da ekle"));
   $("#lgChange").textContent = name ? "Oyunu değiştir" : "Oyun seç";
   $("#lgOpen span").textContent = "Oyunun sözlüğü" + (item ? ` · ${item.terms}` : "");
@@ -1778,6 +1850,7 @@ function renderLastGame() {
 // Oyun sayfası: etkin oyunun durumu, ayar özeti ve sözlüğü.
 function renderGamePage() {
   const name = settings?.gameName || "";
+  $("#gpName").translate = !name;
   $("#gpName").textContent = name || "Genel profil";
   const item = libraryCache?.items?.find((i) => i.active);
   $("#gpLook").textContent = item ? "Görünüm: " + lookSummary(item) + `. Sözlük: ${item.terms} terim.` : "Görünüm ve sözlük bu oyun için saklanır.";
@@ -1809,13 +1882,13 @@ function renderAllGlossaries() {
     sec.className = "ga-game";
     sec.open = !!q || g.active;
     const sum = document.createElement("summary");
-    sum.textContent = `${g.game} — ${g.terms.length} terim` + (g.active ? " (etkin)" : "");
+    sum.append(veri(g.game), ` — ${g.terms.length} terim` + (g.active ? " (etkin)" : ""));
     sec.append(sum);
     const tbl = document.createElement("div");
     tbl.className = "ga-terms";
     for (const t of terms) {
-      const a = document.createElement("span"); a.textContent = t.source;
-      const b = document.createElement("span"); b.textContent = t.target || "(aynen kalır)"; if (!t.target) b.className = "muted";
+      const a = document.createElement("span"); a.textContent = t.source; a.translate = false;
+      const b = document.createElement("span"); b.textContent = t.target || "(aynen kalır)"; b.translate = !t.target; if (!t.target) b.className = "muted";
       tbl.append(a, b);
     }
     sec.append(tbl);
@@ -1828,12 +1901,12 @@ $("#gaFilter").addEventListener("input", renderAllGlossaries);
 $("#libAdd").addEventListener("click", async () => {
   const name = $("#libNewName").value.trim();
   if (!name) { toast("Oyun adı yaz.", true); return; }
-  try { await afterLibrary(await call("library.add", { name })); $("#libNewName").value = ""; toast(`Oyun eklendi: ${name}`); gameAskSource = true; openPage("game"); } catch (err) { toast(err.message, true); }
+  try { await afterLibrary(await call("library.add", { name })); $("#libNewName").value = ""; toast(["Oyun eklendi: ", veri(name)]); gameAskSource = true; openPage("game"); } catch (err) { toast(err.message, true); }
 });
 
 // Otomatik tanı: oyun tanınınca bildir, kütüphane ve sözlük yenilensin.
 on("library.auto", async (d) => {
-  toast(d.switched ? `Oyun tanındı (${d.how}): ${d.game}` + (d.added ? ` — sözlüğe ${d.added} terim eklendi.` : ".") : `${d.game} sözlüğü güncellendi: ${d.added} terim eklendi.`);
+  toast(d.switched ? [`Oyun tanındı (${d.how}): `, veri(d.game), d.added ? ` — sözlüğe ${d.added} terim eklendi.` : "."] : [veri(d.game), ` sözlüğü güncellendi: ${d.added} terim eklendi.`]);
   try { settings = await call("settings.get"); renderTranslate(); renderLook(); refreshLayout(); renderRegions(); renderGlossary(await call("glossary.get")); } catch { /* bir sonraki açılışta yenilenir */ }
   if (currentPage === "library") loadLibrary();
   $("#libAuto").checked = settings.autoGame !== false;
@@ -1853,7 +1926,7 @@ $("#nameless").addEventListener("change", async () => {
 // Dışarıdan kütüphane ekleme (dosya / adres).
 async function afterImport(r) {
   if (!r) return;
-  toast(`Kütüphane eklendi: ${r.added.name} (${r.added.terms} terim). Kurmak için "Kur"a bas.`);
+  toast(["Kütüphane eklendi: ", veri(r.added.name), ` (${r.added.terms} terim). Kurmak için "Kur"a bas.`]);
   libraryCache = r.library; renderBuiltin(r.library.builtin || []);
 }
 $("#libFromFile").addEventListener("click", async () => { try { await afterImport(await call("library.importFile")); } catch (err) { toast(err.message, true); } });
@@ -1884,7 +1957,7 @@ $("#rpSend").addEventListener("click", async () => {
   };
   try {
     const r = await call("report.send", form);
-    $("#rpResult").textContent = `Rapor kaydedildi: ${r.file}. Tarayıcıda açılan GitHub taslağını okuyup gönder. Dosyada günlük ve oyun metni vardır; sayfa herkese açık olduğu için kendiliğinden eklenmez.`;
+    $("#rpResult").replaceChildren("Rapor kaydedildi: ", veri(r.file), `. Tarayıcıda açılan GitHub taslağını okuyup gönder. Dosyada günlük ve oyun metni vardır; sayfa herkese açık olduğu için kendiliğinden eklenmez.`);
     toast("Rapor hazır; GitHub sayfası açılıyor.");
   } catch (err) { toast(err.message, true); }
 });
@@ -1901,7 +1974,7 @@ function renderUpdate(u) {
   if (o) {
     $("#upFrom").textContent = u.version;
     $("#upTo").textContent = o.version;
-    $("#upSize").textContent = o.size ? `${(o.size / 1048576).toFixed(1).replace(".", ",")} MB` : "";
+    $("#upSize").textContent = o.size ? `${(o.size / 1048576).toLocaleString(SAYI, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })} MB` : "";
     $("#upNotes").textContent = o.notes || "Bu sürüm için not yazılmamış.";
   }
   $("#upState").textContent = u.ready ? `Sürüm ${u.ready} indirildi ve doğrulandı. Kurmak için uygulama kapanıp yeniden açılır.` + (u.devBuild ? " (Bu kopya setup'la kurulmamış; güncelleme elle kurulur.)" : "")
@@ -1917,12 +1990,12 @@ call("update.failure").then((reason) => { if (reason) toast("Güncelleme kurulam
 $("#upOnStart").addEventListener("change", () => updateCall("update.setCheck", { checkOnStart: $("#upOnStart").checked }));
 $("#upCheck").addEventListener("click", async () => { const u = await updateCall("update.check", null, $("#upCheck")); if (u && !u.offered) toast("Güncel sürümü kullanıyorsun."); });
 $("#upDownload").addEventListener("click", async () => {
-  if (!confirm("Güncelleme indirilecek; sonra uygulama kapanıp kurulacak ve yeniden açılacak. Devam?")) return;
+  if (!sor("Güncelleme indirilecek; sonra uygulama kapanıp kurulacak ve yeniden açılacak. Devam?")) return;
   const u = await updateCall("update.download", null, $("#upDownload"));
   if (u && u.ready) await updateCall("update.apply", null, $("#upApply"));
 });
 $("#upApply").addEventListener("click", async () => {
-  if (!confirm("Uygulama kapanacak, güncelleme kurulacak ve yeniden açılacak. Devam?")) return;
+  if (!sor("Uygulama kapanacak, güncelleme kurulacak ve yeniden açılacak. Devam?")) return;
   await updateCall("update.apply", null, $("#upApply"));
 });
 on("update.progress", (pct) => { $("#upState").textContent = `İndiriliyor… %${pct}`; });
@@ -1950,7 +2023,7 @@ $("#bkOpen").addEventListener("click", async () => {
     const b = await call("backup.open");
     if (!b) return;
     const when = new Date(b.created).toLocaleString("tr-TR");
-    $("#bkSummary").textContent = `${b.file} — ${when}, sürüm ${b.appVersion}. Profiller: ${b.profiles.join(", ") || "yok"}. ${b.glossaries} sözlük, ${b.libraries} kütüphane. Etkin oyun: ${b.game || "Genel"}.`;
+    $("#bkSummary").replaceChildren(veri(`${b.file} — ${when}`), `, sürüm ${b.appVersion}. Profiller: `, b.profiles.length ? veri(b.profiles.join(", ")) : "yok", `. ${b.glossaries} sözlük, ${b.libraries} kütüphane. Etkin oyun: `, b.game ? veri(b.game) : "Genel", ".");
     $("#bkPreview").hidden = false;
   } catch (err) { toast(err.message, true); }
 });
@@ -2067,10 +2140,11 @@ async function loadGameSource() {
     let found = false;
     for (const [label, list] of groups) {
       if (!list.length) continue;
-      const g = document.createElement("optgroup"); g.label = label;
+      const g = document.createElement("optgroup"); g.label = cevir(label);
       for (const w of list) {
         const o = document.createElement("option");
         o.value = w.handle;
+        o.translate = w.process === "ekran";
         o.textContent = w.process === "ekran" ? `${w.title} · ${w.width}×${w.height}` : `${w.title} (${w.process})`;
         if (w.title === saved) { o.selected = true; found = true; }
         g.append(o);
@@ -2078,8 +2152,9 @@ async function loadGameSource() {
       sel.append(g);
     }
     if (saved && !found) {
-      const o = document.createElement("option"); o.value = ""; o.textContent = `${saved} (şu an kapalı)`; o.selected = true; sel.insertBefore(o, sel.children[1] || null);
+      const o = document.createElement("option"); o.value = ""; o.translate = false; o.textContent = saved + cevir(" (şu an kapalı)"); o.selected = true; sel.insertBefore(o, sel.children[1] || null);
     }
+    $("#gpSourceTag").translate = !saved;
     $("#gpSourceTag").textContent = saved || "seçilmedi";
     $("#gpSourceTag").classList.toggle("live", found);
     scr.length = 1;
@@ -2131,7 +2206,7 @@ document.querySelectorAll("#subPresets [data-preset]").forEach((b) => b.addEvent
 }));
 
 // Hakkında → bellek: GB iki ondalık (3,41 GB), 5 sn'de bir; yalnız o sayfa açıkken.
-const gb = (b) => (b / 1073741824).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " GB";
+const gb = (b) => (b / 1073741824).toLocaleString(SAYI, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " GB";
 async function refreshUsage() {
   if (currentPage !== "about") return;
   try {
@@ -2170,8 +2245,8 @@ const durumPen = { d: null, veri: null,
   } };
 $("#srvLight").addEventListener("click", (e) => durumPen.ac(e.currentTarget, () => {
   const a = account || {};
-  return { satir: [["Sunucu", a.online == null ? "Bağlanıyor" : a.online ? "Bağlı" : "Ulaşılamıyor"], ["Hesap", a.loggedIn ? a.user.name || a.user.username : "Giriş yapılmadı"],
-      ["Son eşitleme", a.syncing ? "Eşitleniyor…" : fmtWhen(a.lastSync) || "Henüz yok"], ["Bu bilgisayar", a.device || ""]],
+  return { satir: [["Sunucu", a.online == null ? "Bağlanıyor" : a.online ? "Bağlı" : "Ulaşılamıyor"], ["Hesap", a.loggedIn ? veri(a.user.name || a.user.username) : "Giriş yapılmadı"],
+      ["Son eşitleme", a.syncing ? "Eşitleniyor…" : fmtWhen(a.lastSync) || "Henüz yok"], ["Bu bilgisayar", veri(a.device || "")]],
     not: a.online === false ? ["Sunucu yanıt vermiyor. Açık ve internete bağlı olduğunu denetle.", "Sunucu yalnız hesap içindir; çeviri sunucusuz da çalışır."] : [],
     dugme: [["Hesap", (d) => { d.close(); openPage("account"); }], ["Yeniden dene", acctPing, true]] };
 }));
@@ -2199,7 +2274,7 @@ function renderAccount(a) {
   if (inn) {
     $("#acctAvatar").textContent = (a.user.name || a.user.username || "?").trim().charAt(0).toLocaleUpperCase("tr-TR");
     $("#acctName").textContent = a.user.name || a.user.username;
-    $("#acctUser").textContent = "@" + a.user.username + (a.user.admin ? " · yönetici" : "");
+    $("#acctUser").replaceChildren(veri("@" + a.user.username), a.user.admin ? " · yönetici" : "");
     $("#acctSync").textContent = a.syncing ? "Eşitleniyor…"
       : a.error ? a.error
       : a.lastSync ? `Son eşitleme: ${fmtWhen(a.lastSync)} · ${a.device}`
@@ -2221,7 +2296,7 @@ function renderAccount(a) {
   const isik = $("#srvLight"), isikYazi = a.online == null ? "Bağlanıyor" : a.online ? "Sunucu bağlı" : "Sunucuya ulaşılamıyor, uygulama çalışır";
   isik.dataset.d = a.online == null ? "sari" : a.online ? "yesil" : "kirmizi";
   isik.title = isikYazi;
-  if (isik.lastChild.textContent !== isikYazi) isik.lastChild.textContent = isikYazi;
+  if (isik.dataset.yazi !== isikYazi) isik.dataset.yazi = isik.lastChild.textContent = isikYazi; // aynı yazı yeniden okunmasın
   durumPen.ciz();
   const srv = $("#acctServer");
   if (document.activeElement !== srv) srv.value = a.customServer ? a.server : "";
@@ -2250,7 +2325,8 @@ function acctShow(view) {
   $("#acctTabs").hidden = view === "forgot" || view === "code";
   $("#acctTabLogin").setAttribute("aria-selected", String(view === "login"));
   $("#acctTabRegister").setAttribute("aria-selected", String(view === "register"));
-  for (const f of ["#acctCode", "#acctCPass", "#acctCPass2"]) $(f).value = "";
+  $("#acctLCodeRow").hidden = true;
+  for (const f of ["#acctLCode", "#acctCode", "#acctCPass", "#acctCPass2"]) $(f).value = "";
   acctMsg("");
 }
 const acctTab = (register) => acctShow(register ? "register" : "login");
@@ -2286,7 +2362,9 @@ async function acctBusy(btn, work) {
 $("#acctLoginForm").addEventListener("submit", (e) => {
   e.preventDefault();
   acctBusy($("#acctLoginBtn"), async () => {
-    const st = await call("account.login", { username: $("#acctLUser").value.trim(), password: $("#acctLPass").value, remember: $("#acctRemember").checked });
+    const st = await call("account.login", { username: $("#acctLUser").value.trim(), password: $("#acctLPass").value, remember: $("#acctRemember").checked, code: $("#acctLCodeRow").hidden ? "" : $("#acctLCode").value });
+    if (st.needCode) { $("#acctLCodeRow").hidden = false; $("#acctLCode").focus(); acctMsg(st.message, true); return; }
+    $("#acctLCodeRow").hidden = true; $("#acctLCode").value = "";
     $("#acctLPass").value = "";
     acctMsg("");
     renderAccount(st);
@@ -2303,7 +2381,7 @@ $("#acctRegisterForm").addEventListener("submit", (e) => {
       password: $("#acctRPass").value, consent: true,
     });
     $("#acctRPass").value = ""; $("#acctRPass2").value = "";
-    if (r.status === "etkin") { renderAccount(r.state); toast("Hesap açıldı, giriş yapıldı"); }
+    if (r.status === "etkin") { acctMsg(""); renderAccount(r.state); toast("Hesap açıldı, giriş yapıldı"); }
     else { acctTab(false); $("#acctLUser").value = $("#acctRUser").value.trim(); acctMsg("Kayıt alındı; şimdi buradan giriş yapabilirsin."); }
   });
 });
@@ -2315,16 +2393,73 @@ $("#acctPull").addEventListener("click", (e) => acctBusy(e.currentTarget, async 
   toast("Hesaptaki kişiselleştirme uygulandı");
 }));
 $("#acctDelete").addEventListener("click", (e) => {
-  if (!confirm("Hesabındaki kişiselleştirme silinsin mi? Bu bilgisayardaki ayarlar değişmez.")) return;
+  if (!sor("Hesabındaki kişiselleştirme silinsin mi? Bu bilgisayardaki ayarlar değişmez.")) return;
   acctBusy(e.currentTarget, async () => { renderAccount(await call("account.delete")); toast("Hesaptaki kişiselleştirme silindi"); });
 });
+// Açık oturumlar: bölüm açılınca sorulur
+function renderSessions(l) {
+  $("#acctSessionsClose").hidden = l.length < 2;
+  $("#acctSessionList").replaceChildren(...l.map((o) => {
+    const satir = document.createElement("div"); satir.className = "acct-ses";
+    const t = o.tarayici || "", ad = document.createElement("b"), alt = document.createElement("small"), sag = document.createElement(o.bu ? "small" : "button");
+    ad.append(/^Alachemin/.test(t) ? veri(t.match(/; ([^)]+)\)/)?.[1] || "Windows") : cevir("Bilinmeyen cihaz"));
+    alt.className = "muted"; alt.append(veri(new Date(o.son_kullanim).toLocaleString() + (o.ip ? " · " + o.ip : "")));
+    sag.textContent = o.bu ? "Bu bilgisayar" : "Kapat";
+    if (!o.bu) { sag.type = "button"; sag.className = "secondary small"; sag.addEventListener("click", () => acctBusy(sag, async () => renderSessions((await call("account.sessionClose", { id: o.id })).list))); }
+    const sol = document.createElement("div"); sol.append(ad, alt); satir.append(sol, sag); return satir;
+  }));
+}
+$("#acctSessions").addEventListener("toggle", (e) => { if (e.target.open) call("account.sessions").then((r) => renderSessions(r.list)).catch((x) => acctMsg(x.message, true)); });
+$("#acctSessionsClose").addEventListener("click", (e) => acctBusy(e.currentTarget, async () => { renderSessions((await call("account.sessionClose", { id: "" })).list); toast("Diğer oturumlar kapatıldı"); }));
+// İki adımlı giriş: durum sorulur; kapalıysa parola → karekod ve ilk kod → yedek kodlar, açıksa kapatma
+let twoStep = "baslat";
+const TWO = {
+  baslat: [$("#acctTwoText").textContent, "Devam", true, false],
+  ac: ["Karekodu doğrulama uygulamanla okut. Okutamıyorsan anahtarı elle yaz. Sonra uygulamadaki 6 haneyi gir.", "Etkinleştir", false, true],
+  bitti: ["Yedek kodların: telefonun yanında yoksa bunlarla girersin. Her biri bir kez geçer. Şimdi sakla, bir daha gösterilmez.", "Dosyaya kaydet", false, false],
+  kapat: ["İki adımlı giriş açık. Kapatmak için parolanı ve doğrulama kodunu yaz.", "Kapat", true, true],
+};
+function twoShow(step, key = "", qr = "") {
+  twoStep = step;
+  const [text, btn, pass, code] = TWO[step];
+  $("#acctTwoText").textContent = text; $("#acctTwoBtn").textContent = btn;
+  $("#acctTwoPassRow").hidden = !pass; $("#acctTwoCodeRow").hidden = !code; $("#acctTwoPass").required = pass; $("#acctTwoCode").required = code;
+  $("#acctTwoPass").value = $("#acctTwoCode").value = "";
+  $("#acctTwoKey").hidden = !key; $("#acctTwoKey").replaceChildren(veri(key));
+  $("#acctTwoQr").hidden = !qr;
+  $("#acctTwoQr").replaceChildren(...(qr ? [document.importNode(new DOMParser().parseFromString(qr, "image/svg+xml").documentElement, true)] : []));
+}
+$("#acctTwo").addEventListener("toggle", (e) => { if (e.target.open) call("account.twoStep", { action: "" }).then((r) => twoShow(r.kalan === null ? "baslat" : "kapat")).catch((x) => acctMsg(x.message, true)); else twoShow("baslat"); });
+$("#acctTwoForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  acctBusy($("#acctTwoBtn"), async () => {
+    if (twoStep === "bitti") {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("#acctTwoKey").textContent], { type: "text/plain" })); a.download = "alachemin-yedek-kodlar.txt";
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return;
+    }
+    const r = await call("account.twoStep", { action: twoStep, password: $("#acctTwoPass").value, code: $("#acctTwoCode").value });
+    acctMsg("");
+    if (twoStep === "baslat") { twoShow("ac", r.secret.match(/.{4}/g).join(" "), r.qr); $("#acctTwoCode").focus(); }
+    else if (twoStep === "ac") twoShow("bitti", r.codes.join("\n"));
+    else { twoShow("baslat"); toast("İki adımlı giriş kapandı"); }
+  });
+});
+$("#acctPassForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if ($("#acctPNew").value !== $("#acctPNew2").value) { acctMsg("Parolalar aynı değil.", true); return; }
+  acctBusy($("#acctPassBtn"), async () => {
+    renderAccount(await call("account.password", { current: $("#acctPOld").value, password: $("#acctPNew").value }));
+    e.target.reset(); acctMsg(""); toast("Parola değişti; diğer oturumlar kapatıldı");
+  });
+});
+$("#acctExport").addEventListener("click", (e) => acctBusy(e.currentTarget, async () => { if ((await call("account.export")).path) toast("Verilerin kaydedildi"); }));
 $("#acctCloseForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  if (!confirm("Hesabın kapatılsın mı? Bu işlem geri alınamaz.")) return;
+  if (!sor("Hesabın ve sunucudaki verin silinsin mi? Bu işlem geri alınamaz.")) return;
   acctBusy($("#acctCloseBtn"), async () => {
     renderAccount(await call("account.close", { password: $("#acctClosePass").value }));
     $("#acctClosePass").value = "";
-    toast("Hesap kapatıldı");
+    toast("Hesap silindi");
   });
 });
 $("#acctServerSave").addEventListener("click", (e) => acctBusy(e.currentTarget, async () => {

@@ -105,10 +105,11 @@ public sealed class AccountService : IDisposable
         catch (AccountException e) { _error = e.Message; _online = false; Log.Info($"Hesap: {e.Message}"); Raise(); }
     }
 
-    public async Task<object> LoginAsync(string username, string password, bool keepSignedIn = true)
+    public async Task<object> LoginAsync(string username, string password, bool keepSignedIn = true, string? code = null)
     {
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password)) throw new ArgumentException("Kullanıcı adı ve parola gerekli.");
-        await _client.LoginAsync(username.Trim(), password);
+        try { await _client.LoginAsync(username.Trim(), password, string.IsNullOrWhiteSpace(code) ? null : code.Trim()); }
+        catch (AccountException e) when (e.NeedsCode) { return new { needCode = true, message = e.Message }; }
         await AfterLoginAsync(keepSignedIn);
         return Status();
     }
@@ -187,14 +188,26 @@ public sealed class AccountService : IDisposable
         return Status();
     }
 
-    /// <summary>Hesabı kapatır: önce hesaptaki kişiselleştirme silinir, sonra hesap kapanır (bilgisayardaki ayarlar kalır).</summary>
+    public async Task<object> ChangePasswordAsync(string current, string next)
+    {
+        RequireLogin();
+        await _client.ChangePasswordAsync(current, next);
+        Log.Info("Hesap: parola değişti");
+        return Status();
+    }
+    public async Task<object> SessionsAsync() { RequireLogin(); return await _client.SessionsAsync(); }
+    public async Task<object> CloseSessionAsync(string id) { RequireLogin(); await _client.CloseSessionAsync(id); return await _client.SessionsAsync(); }
+    public async Task<object> TwoStepAsync(string action, string password, string code) { RequireLogin(); return await _client.TwoStepAsync(action, password, code); }
+    public async Task<string> ExportAsync() { RequireLogin(); return (await _client.ExportAsync()).ToJsonString(new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }); }
+
+    /// <summary>Hesabı ve sunucudaki bütün verisini siler (bilgisayardaki ayarlar kalır).</summary>
     public async Task<object> CloseAccountAsync(string password)
     {
         RequireLogin();
-        if (string.IsNullOrEmpty(password)) throw new ArgumentException("Hesabı kapatmak için parolanı yaz.");
+        if (string.IsNullOrEmpty(password)) throw new ArgumentException("Hesabı silmek için parolanı yaz.");
         _debounce.Change(Timeout.Infinite, Timeout.Infinite);
         await _client.CloseAccountAsync(password);
-        Log.Info("Hesap: hesap kapatıldı");
+        Log.Info("Hesap: hesap silindi");
         EndSession(null);
         return Status();
     }

@@ -10,8 +10,8 @@ oyunun üstünde, OBS'te ve evdeki TV'nin tarayıcısında gösterir, istenirse 
 - OCR için İngilizce dil paketi (Ayarlar → Saat ve dil → Dil). Dublaj için Türkçe konuşma sesi.
 
 ## Kurulum
-- Releases sayfasından `Alachemin-Kur-<sürüm>.exe` dosyasını indir, çalıştır. Yönetici izni istemez; `%LOCALAPPDATA%\Programs\Alachemin`'e
-  kurar, masaüstü ve Başlat menüsü kısayolu açar. Windows Ayarlar → Uygulamalar'dan kaldırılır; ayarların kalır.
+- Releases sayfasından `Alachemin-Kur-<sürüm>.exe` dosyasını indir, çalıştır. `%ProgramFiles%\Alachemin`'e kurar (Windows yönetici izni ister),
+  masaüstü ve Başlat menüsü kısayolu açar. Windows Ayarlar → Uygulamalar'dan kaldırılır; ayarların ve çeviri modelleri, işaretlemezsen kalır.
 - **Hesap sunucusu isteğe bağlıdır** ve ayrı kurulur (`Alachemin-Sunucu-Kur-<sürüm>.exe` ya da Raspberry Pi paketi).
   Adresi Ayarlar → Hesap → **Sunucu** alanına yazılır; sunucu bu bilgisayardaysa boş bırakılır.
 
@@ -19,10 +19,10 @@ oyunun üstünde, OBS'te ve evdeki TV'nin tarayıcısında gösterir, istenirse 
 1. **Kütüphane**: oyununu ekle ya da "Oyunu otomatik tanı"yı açık bırak. Her oyunun kendi görünümü, alanı ve sözlüğü olur.
 2. **Görüntü kaynağı**: oyunun penceresini seç, önizlemede altyazı alanını sürükleyerek işaretle.
 3. **Çeviri**: motoru seç (çevrimdışı model, yerel Ollama/LM Studio, DeepL, Gemini, Claude), gerekiyorsa anahtarını gir, "Dene" ile sına.
-4. **Ana sayfa** → **Başlat** (ya da Ctrl+Alt+T).
+4. **Ana sayfa** → **Başlat** (ya da Ctrl+Alt+B).
 5. **Çıkış ekranları**: ekran katmanı, OBS tarayıcı kaynağı adresi. **TV**: yerel ağa açıp TV tarayıcısında adresi aç.
 
-Kısayollar: Ctrl+Alt+T başlat/durdur · Ctrl+Alt+H katmanı gizle/göster · Ctrl+Alt+R bağlamı sıfırla.
+Kısayollar: Ctrl+Alt+B başlat/durdur · Ctrl+Alt+H katmanı gizle/göster · Ctrl+Alt+R bağlamı sıfırla.
 
 ### Sözlük kütüphaneleri
 Oyunlara özel ad/terim listeleri: Ayarlar → Sözlükler. Uygulamayla gelenler (ör. GTA 6) ya da dosyadan / https adresinden
@@ -42,7 +42,7 @@ eklenenler. Biçim: [`docs/KUTUPHANE-BICIMI.md`](docs/KUTUPHANE-BICIMI.md).
 ## Gizlilik ve güvenlik
 - API anahtarları Windows DPAPI ile şifrelenip yalnız bu kullanıcı hesabında saklanır, arayüze geri gönderilmez.
 - Yerel sunucu (OBS/TV) erişim anahtarı ister; varsayılan yalnız bu bilgisayardan erişilir.
-- Telemetri yok. Veriler `%LOCALAPPDATA%\Alachemin` altında.
+- Telemetri yok. Veriler `%LOCALAPPDATA%\Alachemin` altında, indirilen çeviri modelleri programın `motor` klasöründe.
 
 ## Geliştirme
 ```

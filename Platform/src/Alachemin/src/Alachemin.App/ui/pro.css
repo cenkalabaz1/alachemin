@@ -341,3 +341,8 @@ html[data-density=compact] img.pg { width: 34px; height: 34px; }
 .tv-steps.fill { flex: 0 1 auto; } .tv-step .toolbar + .hint { margin-top: 10px; }
 /* Boş önizleme açık temada da okunur */
 .preview:not(.has) { background: var(--bg); }
+/* Arayüz dili: TR | EN (üst çubuk ve Ayarlar → Uygulama). Görünen hap 30 px, dokunma alanı 44 px */
+.dil { flex: none; display: flex; margin-left: 4px; background: var(--fill); border-radius: 99px; }
+.dil button { position: relative; min-width: 44px; min-height: 30px; padding: 0 6px; border: 0; border-radius: 99px; background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.dil button::after { content: ""; position: absolute; inset: -7px 0; }
+.dil button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }

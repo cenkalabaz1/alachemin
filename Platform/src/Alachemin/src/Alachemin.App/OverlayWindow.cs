@@ -199,11 +199,11 @@ public sealed class OverlayWindow : Window
         };
         var hint = new TextBlock
         {
-            Text = "Sürükle: taşı · köşe: boyutlandır · Esc: bitir", Foreground = Brushes.White, FontSize = 12,
+            Text = Dil.T("Sürükle: taşı · köşe: boyutlandır · Esc: bitir", "Drag: move · corner: resize · Esc: done"), Foreground = Brushes.White, FontSize = 12,
             Margin = new Thickness(10, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             IsHitTestVisible = false,
         };
-        var done = new Button { Content = "Bitti", Focusable = false, Padding = new Thickness(12, 3, 12, 3), Margin = new Thickness(0, 4, 8, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top };
+        var done = new Button { Content = Dil.T("Bitti", "Done"), Focusable = false, Padding = new Thickness(12, 3, 12, 3), Margin = new Thickness(0, 4, 8, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top };
         done.Click += (_, _) => EndEdit();
         var layer = new Grid { Visibility = Visibility.Collapsed };
         layer.Children.Add(move);
@@ -255,7 +255,7 @@ public sealed class OverlayWindow : Window
     {
         _styled = null;
         var text = SubtitleLook.TextOf(_state);
-        if (_editing && string.IsNullOrWhiteSpace(text)) text = "Çeviri burada";
+        if (_editing && string.IsNullOrWhiteSpace(text)) text = Dil.T("Çeviri burada", "Translation here");
         var visible = (_editing || Enabled) && !string.IsNullOrWhiteSpace(text);
         var failed = _state.Status == SubtitleStatus.Failed;
         _text.Text = text ?? "";

@@ -95,7 +95,7 @@ public partial class MainWindow : Window
         else if (e.ProcessFailedKind is CoreWebView2ProcessFailedKind.RenderProcessExited or CoreWebView2ProcessFailedKind.BrowserProcessExited)
         {
             Web.Visibility = Visibility.Collapsed;
-            WebMissing.Text = "Arayüz beklenmedik şekilde kapandı. Alachemin'i tepsi simgesinden kapatıp yeniden aç.";
+            WebMissing.Text = Dil.T("Arayüz beklenmedik şekilde kapandı. Alachemin'i tepsi simgesinden kapatıp yeniden aç.", "The interface closed unexpectedly. Exit Alachemin from the tray icon and open it again.");
             WebMissing.Visibility = Visibility.Visible;
         }
     }

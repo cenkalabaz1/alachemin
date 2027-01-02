@@ -90,7 +90,10 @@ public static class PersonalSettings
             try { _ = merged.Deserialize<AppSettings>(AppSettings.JsonOptions); }
             catch (JsonException) { merged[key] = before; }   // bu alan okunamadı: yerel değer kalır
         }
-        return (merged.Deserialize<AppSettings>(AppSettings.JsonOptions) ?? local).Sanitized();
+        var result = merged.Deserialize<AppSettings>(AppSettings.JsonOptions) ?? local;
+        // Hesaptaki kaydı eski sürüm yazmış olabilir; kaydın sürümü hesapta yoktur. Burada zaten aynıysa kullanıcının kendi seçimidir.
+        if (personal["shortcuts"] is { } kayit && !JsonNode.DeepEquals(kayit, JsonSerializer.SerializeToNode(local.Shortcuts, AppSettings.JsonOptions))) result = result with { Shortcuts = HotkeyMap.Upgrade(result.Shortcuts) };
+        return result.Sanitized();
     }
 
     /// <summary>

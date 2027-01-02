@@ -134,11 +134,22 @@ public class AccountTests
         Assert.Equal("Oturum gerekli.", e.Message);
     }
 
+    [Fact]
+    public async Task Login_reports_when_two_step_code_is_needed()
+    {
+        var handler = new FakeHandler { NextStatus = HttpStatusCode.BadRequest, Error = "{\"error\":\"Kod gerekli.\",\"kod\":true}" };
+        var client = new AccountClient(new HttpClient(handler), AccountClient.DefaultServer);
+        Assert.True((await Assert.ThrowsAsync<AccountException>(() => client.LoginAsync("ali", "parola-parola"))).NeedsCode);
+        handler.Error = "{\"error\":\"Hatalı.\"}";
+        Assert.False((await Assert.ThrowsAsync<AccountException>(() => client.LoginAsync("ali", "parola-parola", "123456"))).NeedsCode);
+        Assert.Equal("123456", (string?)handler.LastBody!["code"]);
+    }
+
     private sealed class FakeHandler : HttpMessageHandler
     {
         public HttpStatusCode NextStatus = HttpStatusCode.OK;
         public JsonNode? LastBody;
-        public string App = "baska";
+        public string App = "baska", Error = "{\"error\":\"Oturum gerekli.\"}";
         public string? LastGuard, LastCookie;
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
@@ -147,7 +158,7 @@ public class AccountTests
             LastCookie = req.Headers.TryGetValues("Cookie", out var c) ? c.Single() : null;
             LastBody = req.Content is null ? null : JsonNode.Parse(await req.Content.ReadAsStringAsync(ct));
             if (NextStatus != HttpStatusCode.OK)
-                return new HttpResponseMessage(NextStatus) { Content = new StringContent("{\"error\":\"Oturum gerekli.\"}", Encoding.UTF8, "application/json") };
+                return new HttpResponseMessage(NextStatus) { Content = new StringContent(Error, Encoding.UTF8, "application/json") };
             var res = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"ok\":true,\"changed\":true,\"app\":\"" + App + "\"}", Encoding.UTF8, "application/json") };
             if (req.RequestUri!.AbsolutePath == "/api/hesap/giris")
                 res.Headers.Add("Set-Cookie", "alachemin_oturum=abc%2Bdef; max-age=2592000; path=/; samesite=strict; httponly");

@@ -63,9 +63,9 @@ public sealed class PackService(AppServices services)
         var game = string.IsNullOrWhiteSpace(s.GameName) ? "Genel" : s.GameName;
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Oyun paketini kaydet",
+            Title = Dil.T("Oyun paketini kaydet", "Save game pack"),
             FileName = Glossary.SlugOf(game) + GamePack.Extension,
-            Filter = $"Alachemin paketi (*{GamePack.Extension})|*{GamePack.Extension}",
+            Filter = Dil.T("Alachemin paketi", "Alachemin pack") + $" (*{GamePack.Extension})|*{GamePack.Extension}",
             AddExtension = true,
         };
         if (dialog.ShowDialog() != true) return null;
@@ -86,8 +86,8 @@ public sealed class PackService(AppServices services)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Oyun paketi seç",
-            Filter = $"Alachemin paketi (*{GamePack.Extension})|*{GamePack.Extension}",
+            Title = Dil.T("Oyun paketi seç", "Choose a game pack"),
+            Filter = Dil.T("Alachemin paketi", "Alachemin pack") + $" (*{GamePack.Extension})|*{GamePack.Extension}",
         };
         if (dialog.ShowDialog() != true) return null;
         using var file = File.OpenRead(dialog.FileName);

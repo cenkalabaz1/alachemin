@@ -12,6 +12,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
     <Using Include="Xunit" />
     <!-- Setup .NET Framework 4.8'dir; kurma kodu burada kaynak olarak bağlanıp denenir -->
-    <Compile Include="..\..\src\Alachemin.Kur\Yerler.cs;..\..\src\Alachemin.Kur\Kurulum.cs;..\..\src\Alachemin.Kur\Sihirbaz.cs;..\..\src\Alachemin.Core\Update\InstallSignals.cs" LinkBase="Kur" />
+    <Compile Include="..\..\src\Alachemin.Kur\Yerler.cs;..\..\src\Alachemin.Kur\Kurulum.cs;..\..\src\Alachemin.Kur\Sihirbaz.cs;..\..\src\Alachemin.Kur\KurOrtak.cs;..\..\src\Alachemin.Kur\KaldirPenceresi.cs;..\..\src\Alachemin.Core\Update\InstallSignals.cs;..\..\src\Alachemin.Core\Models\ModelSpec.cs" LinkBase="Kur" />
   </ItemGroup>
 </Project>

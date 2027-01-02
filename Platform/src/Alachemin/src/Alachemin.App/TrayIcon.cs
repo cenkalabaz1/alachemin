@@ -24,7 +24,7 @@ internal sealed class TrayIcon : IDisposable
         _main = main;
         _services = services;
         var menu = new WinForms.ContextMenuStrip();
-        menu.Items.Add("Göster", null, (_, _) => ShowMain());
+        var show = menu.Items.Add("Göster", null, (_, _) => ShowMain());
         _toggle = new WinForms.ToolStripMenuItem("Başlat", null, (_, _) => Toggle());
         _overlay = new WinForms.ToolStripMenuItem("Katmanı gizle", null, (_, _) =>
         {
@@ -34,11 +34,13 @@ internal sealed class TrayIcon : IDisposable
         menu.Items.Add(_toggle);
         menu.Items.Add(_overlay);
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        menu.Items.Add("Çıkış", null, (_, _) => Quit());
+        var quit = menu.Items.Add("Çıkış", null, (_, _) => Quit());
         menu.Opening += (_, _) =>
         {
-            _toggle.Text = services.SessionRunning ? "Durdur" : "Başlat";
-            _overlay.Text = services.Overlay?.Enabled == false ? "Katmanı göster" : "Katmanı gizle";
+            show.Text = Dil.T("Göster", "Show");
+            quit.Text = Dil.T("Çıkış", "Exit");
+            _toggle.Text = services.SessionRunning ? Dil.T("Durdur", "Stop") : Dil.T("Başlat", "Start");
+            _overlay.Text = services.Overlay?.Enabled == false ? Dil.T("Katmanı göster", "Show overlay") : Dil.T("Katmanı gizle", "Hide overlay");
         };
 
         _icon = new WinForms.NotifyIcon
@@ -51,8 +53,8 @@ internal sealed class TrayIcon : IDisposable
         _icon.DoubleClick += (_, _) => ShowMain();
         // Oyunda basılan kısayol sessizce ölmesin: alınamayanlar açılışta söylenir (Ayarlar'da da işaretli).
         if (services.Hotkeys?.Failed is { Count: > 0 } failed)
-            _icon.ShowBalloonTip(6000, "Alachemin", "Başka bir uygulama kullandığı için çalışmayan kısayollar: "
-                + string.Join(", ", failed.Select(f => f.Display)) + ". Ayarlar'dan değiştirebilirsin.", WinForms.ToolTipIcon.Warning);
+            _icon.ShowBalloonTip(6000, "Alachemin", Dil.T("Başka bir uygulama kullandığı için çalışmayan kısayollar: ", "Shortcuts not working because another app uses them: ")
+                + string.Join(", ", failed.Select(f => f.Display)) + Dil.T(". Ayarlar'dan değiştirebilirsin.", ". You can change them in Settings."), WinForms.ToolTipIcon.Warning);
     }
 
     private void ShowMain()
@@ -71,7 +73,7 @@ internal sealed class TrayIcon : IDisposable
         }
         catch (InvalidOperationException e)
         {
-            _icon.ShowBalloonTip(3000, "Alachemin", e.Message, WinForms.ToolTipIcon.Warning);
+            _icon.ShowBalloonTip(3000, "Alachemin", Dil.T(e.Message, "Choose a window first under Settings → Video source."), WinForms.ToolTipIcon.Warning);
         }
     }
 
@@ -86,7 +88,7 @@ internal sealed class TrayIcon : IDisposable
     {
         if (Quitting || !_services.Settings.MinimizeToTray) return false;
         _main.Hide();
-        _icon.ShowBalloonTip(2500, "Alachemin", "Tepside çalışmaya devam ediyor. Simgeye sağ tıklayıp çıkabilirsin.", WinForms.ToolTipIcon.Info);
+        _icon.ShowBalloonTip(2500, "Alachemin", Dil.T("Tepside çalışmaya devam ediyor. Simgeye sağ tıklayıp çıkabilirsin.", "Still running in the tray. Right-click the icon to exit."), WinForms.ToolTipIcon.Info);
         return true;
     }
 

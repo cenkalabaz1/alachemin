@@ -228,7 +228,7 @@ public sealed partial class UiBridge
     /// <summary>Dosyadan kütüphane ekler (.json: kütüphane biçimi ya da sözlük dışa aktarımı). İptal edilirse null.</summary>
     private object? LibraryImportFile()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Sözlük kütüphanesi seç", Filter = "Sözlük kütüphanesi (*.json)|*.json" };
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = Dil.T("Sözlük kütüphanesi seç", "Choose a glossary library"), Filter = Dil.T("Sözlük kütüphanesi", "Glossary library") + " (*.json)|*.json" };
         if (dialog.ShowDialog() != true) return null;
         if (new FileInfo(dialog.FileName).Length > Alachemin.Core.Packs.BuiltInGlossaries.MaxBytes) throw new InvalidOperationException("Dosya çok büyük (en çok 1 MB).");
         return AddLibrary(File.ReadAllText(dialog.FileName), "Dosya");
@@ -358,13 +358,16 @@ public sealed partial class UiBridge
         return UpdateInfoNow();
     }
 
-    private object ApplyUpdate()
+    private async Task<object?> DeleteModelAsync(JsonNode? payload)
     {
-        _services.Updates.Apply();
-        if (_services.SessionRunning) _services.StopSession();
-        TrayIcon.Quitting = true;
-        _ui.BeginInvoke(() => System.Windows.Application.Current.Shutdown());
-        return new { closing = true };
+        await _services.Models.DeleteAsync(payload?["id"]?.GetValue<string>() ?? "");
+        return _services.Models.Info();
+    }
+
+    private async Task<object?> ApplyUpdateAsync()
+    {
+        await _services.Updates.ApplyAsync();
+        return null;
     }
 
     private Alachemin.Core.Settings.BackupContents? _pendingBackup;
@@ -374,10 +377,10 @@ public sealed partial class UiBridge
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Yedeği kaydet",
+            Title = Dil.T("Yedeği kaydet", "Save backup"),
             FileName = $"Alachemin-yedek-{DateTime.Now:yyyyMMdd}{Alachemin.Core.Settings.Backup.Extension}",
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Filter = $"Alachemin yedeği (*{Alachemin.Core.Settings.Backup.Extension})|*{Alachemin.Core.Settings.Backup.Extension}",
+            Filter = Dil.T("Alachemin yedeği", "Alachemin backup") + $" (*{Alachemin.Core.Settings.Backup.Extension})|*{Alachemin.Core.Settings.Backup.Extension}",
             AddExtension = true,
         };
         if (dialog.ShowDialog() != true) return null;
@@ -408,9 +411,9 @@ public sealed partial class UiBridge
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Yedek seç",
+            Title = Dil.T("Yedek seç", "Choose a backup"),
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Filter = $"Alachemin yedeği (*{Alachemin.Core.Settings.Backup.Extension})|*{Alachemin.Core.Settings.Backup.Extension}",
+            Filter = Dil.T("Alachemin yedeği", "Alachemin backup") + $" (*{Alachemin.Core.Settings.Backup.Extension})|*{Alachemin.Core.Settings.Backup.Extension}",
         };
         if (dialog.ShowDialog() != true) return null;
         using var file = File.OpenRead(dialog.FileName);

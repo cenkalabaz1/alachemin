@@ -12,7 +12,12 @@ public static class AppPaths
     public static string Glossaries => Path.Combine(Root, "glossaries");
     /// <summary>Dışarıdan eklenen oyun sözlüğü kütüphaneleri.</summary>
     public static string Libraries => Path.Combine(Root, "libraries");
-    public static string Models => Path.Combine(Root, "models");
+    /// <summary>Setup'ın kurduğu kopyada kaldırıcı programın yanındadır; modelleri o yerleştirir (yönetici izniyle).</summary>
+    public static string? Setup { get; } = Path.Combine(AppContext.BaseDirectory, "Alachemin.Kur.exe") is var s && File.Exists(s) ? s : null;
+    /// <summary>Çeviri modelleri programın yanında, "motor" klasöründedir ve salt okunur kullanılır. Kurulmamış (geliştirme) kopyada veri klasöründe.</summary>
+    public static string Models => Setup is null ? ModelDownloads : Path.Combine(AppContext.BaseDirectory, "motor");
+    /// <summary>İnen model yerleştirilene kadar burada durur; 1.0.6 ve öncesinin model klasörü de burasıdır.</summary>
+    public static string ModelDownloads => Path.Combine(Root, "models");
     public static string Cache => Path.Combine(Root, "cache");
     public static string History => Path.Combine(Root, "history.json");
 

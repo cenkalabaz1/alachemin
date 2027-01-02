@@ -3,13 +3,13 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>1.0.6</Version>
+    <Version>1.0.7</Version>
     <!-- Derlenen dosyalarda bu bilgisayarın yolu kalmasın -->
     <PathMap>$(MSBuildThisFileDirectory)=Alachemin\</PathMap>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Company>Alachem</Company>
-    <Authors>Alachem</Authors>
-    <Copyright>Copyright (C) 2026 Alachem. GPL-3.0-or-later.</Copyright>
+    <Company>ALACHEM</Company>
+    <Authors>ALACHEM</Authors>
+    <Copyright>Copyright (C) 2026 ALACHEM. GPL-3.0-or-later.</Copyright>
     <Product>Alachemin</Product>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>

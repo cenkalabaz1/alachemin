@@ -13,7 +13,7 @@
   <aside class="rail">
     <div class="brand">
       <img class="mark" src="favicon.ico" alt="">
-      <div class="brand-name">Alachemin</div>
+      <div class="brand-name" translate="no">Alachemin</div>
     </div>
     <nav id="nav">
       <button data-page="home" class="active"><img class="g" src="gorsel/ana.svg" alt="">Ana sayfa</button>
@@ -21,10 +21,11 @@
       <button data-page="settings"><img class="g" src="gorsel/ayarlar.svg" alt="">Ayarlar</button>
     </nav>
     <div class="rail-foot">
-      <button class="status-pill" id="statusBtn" type="button" title="Çeviriyi başlat / durdur (Ctrl+Alt+T)"><span class="dot" id="statusDot"></span><span id="statusText">Kapalı</span><small id="statusGame"></small></button>
+      <button class="status-pill" id="statusBtn" type="button" title="Çeviriyi başlat / durdur"><span class="dot" id="statusDot"></span><span id="statusText">Kapalı</span><small id="statusGame" translate="no"></small></button>
       <button class="isik" id="srvLight" type="button" data-d="sari" title="Bağlanıyor" aria-haspopup="dialog"><i></i><span role="status">Bağlanıyor</span></button>
       <button class="bar-link update-chip" id="upChip" type="button" title="Sürüm ve güncelleme — tıklayınca güncelleme bölümü açılır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.6M20 5v6h-6"/></svg><b id="upChipText">Sürüm</b><small id="upChipSub" hidden></small></button>
       <button class="bar-link" id="acctChip" type="button" data-go="account" title="Hesap: giriş yapılmadı"><img class="g" src="gorsel/hesap.svg" alt="">Hesap<span class="acct-dot" id="acctDot" hidden></span></button>
+      <div class="dil" role="group" aria-label="Dil" translate="no"><button type="button" data-dil="tr" title="Türkçe" aria-label="Türkçe">TR</button><button type="button" data-dil="en" title="English" aria-label="English">EN</button></div>
     </div>
   </aside>
 
@@ -61,7 +62,7 @@
       </header>
       <div class="home-alerts">
         <section class="widget" id="gameBar" hidden>
-          <span class="alert-text">Bu oyun mu? <b id="gameGuess"></b></span>
+          <span class="alert-text">Bu oyun mu? <b id="gameGuess" translate="no"></b></span>
           <div class="toolbar">
             <button class="primary small" id="gameSave">Evet, kaydet</button>
             <button class="secondary small" id="gameChange">Değiştir</button>
@@ -69,7 +70,7 @@
           </div>
         </section>
         <section class="widget" id="crashCard" hidden>
-          <span class="alert-text"><b>Uygulama beklenmedik şekilde kapandı</b> <span class="muted">Günlük dosyaları: <span id="crashLogPath"></span></span></span>
+          <span class="alert-text"><b>Uygulama beklenmedik şekilde kapandı</b> <span class="muted">Günlük dosyaları: <span id="crashLogPath" translate="no"></span></span></span>
           <div class="toolbar">
             <button class="secondary small" id="crashOpenLogs">Günlük klasörünü aç</button>
             <button class="secondary small" data-copylog>Günlüğü kopyala</button>
@@ -92,7 +93,7 @@
             <img id="homeView" alt="Oyunun canlı görüntüsü" draggable="false" hidden>
             <div class="home-bos"><img class="g" src="gorsel/kaynak.svg" alt=""><p id="homeWait">Oyunun görüntüsü burada görünür.</p><button class="primary" data-go="source">Görüntü kaynağı seç</button></div>
           </div>
-          <div class="hero-src" id="heroSrc"></div>
+          <div class="hero-src" id="heroSrc" translate="no"></div>
           <div class="hero-line" id="heroLine">Henüz çeviri yok.</div>
           <div class="live-foot">
             <span><b id="stAvg">—</b> ortalama gecikme</span>
@@ -207,7 +208,7 @@
             </div>
             <p class="muted">Yayıncı kimliğin: <code id="packMe">—</code></p>
             <div class="pack-preview" id="packPreview" hidden>
-              <p><b id="packName"></b> — <span id="packGame"></span>, <span id="packTerms"></span> terim</p>
+              <p><b id="packName" translate="no"></b> — <span id="packGame" translate="no"></span>, <span id="packTerms"></span> terim</p>
               <p id="packSig"></p>
               <label class="switch"><input type="checkbox" id="packArea"><span>Altyazı alanını da al</span></label>
               <label class="switch"><input type="checkbox" id="packInstr"><span>Ek talimatı da al</span></label>
@@ -437,7 +438,7 @@
             <h3><img class="g" src="gorsel/altyazi.svg" alt="">Yazı</h3>
             <div class="place-row">
               <label>Yazı tipi
-                <select id="lkFont"><option>Segoe UI</option><option>Bahnschrift</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Calibri</option><option>Trebuchet MS</option><option>Georgia</option><option>Consolas</option></select>
+                <select id="lkFont" translate="no"><option>Segoe UI</option><option>Bahnschrift</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Calibri</option><option>Trebuchet MS</option><option>Georgia</option><option>Consolas</option></select>
               </label>
               <label>Yazı rengi
                 <input type="color" id="lkColor" value="#ffffff">
@@ -489,7 +490,7 @@
         </div>
         <div class="col">
           <div class="sub-stage fill">
-            <div class="look-preview" id="lookPrev"><div class="look-box" id="lookBox"><em id="lookOld" hidden>Önceki satır soluk görünür.</em><b id="lookWho">Anya</b><span id="lookLine">Fırtına gelmeden köprüye varmalıyız, yoksa geri dönemeyiz.</span></div></div>
+            <div class="look-preview" id="lookPrev" translate="no"><div class="look-box" id="lookBox"><em id="lookOld" hidden>Önceki satır soluk görünür.</em><b id="lookWho">Anya</b><span id="lookLine">Fırtına gelmeden köprüye varmalıyız, yoksa geri dönemeyiz.</span></div></div>
             <div class="sub-presets" id="subPresets">
               <span class="muted">Hazır stil:</span>
               <button class="chip" data-preset="clear">Okunaklı</button>
@@ -610,7 +611,7 @@
           </div>
           <div class="glass">
             <h3><img class="g" src="gorsel/ses.svg" alt="">Yüklü sesler</h3>
-            <ul class="voices kay" id="dubVoices"></ul>
+            <ul class="voices kay" id="dubVoices" translate="no"></ul>
           </div>
         </div>
       </div>
@@ -639,7 +640,7 @@
           <div><h3><img class="g" src="gorsel/kaynak.svg" alt="">TV'de adresi aç</h3>
           <p class="muted">TV'nin tarayıcısına yaz ya da telefonla QR'ı okut, sonra yer imlerine ekle. Adres gizli anahtar içerir; başkası bilirse çeviriyi görebilir.</p>
           <ul class="tv-urls" id="tvUrls"><li class="muted">Önce yayını aç.</li></ul>
-          <div class="row"><span class="muted">Anahtar: <b id="tvKey">—</b></span><button class="ghost small" id="tvRotate">Anahtarı yenile</button><button class="ghost small" id="tvQrBtn" title="Adres gizli anahtar içerir; yalnız sen basınca çizilir">QR göster</button></div>
+          <div class="row"><span class="muted">Anahtar: <b id="tvKey" translate="no">—</b></span><button class="ghost small" id="tvRotate">Anahtarı yenile</button><button class="ghost small" id="tvQrBtn" title="Adres gizli anahtar içerir; yalnız sen basınca çizilir">QR göster</button></div>
           <div class="qr-box" id="tvQr" hidden></div></div>
         </li>
       </ol>
@@ -647,7 +648,7 @@
         <h3>Bağlanmıyor mu?</h3>
         <ul>
           <li>TV ile bilgisayar <b>aynı modeme</b> bağlı olmalı (misafir ağı ayrı sayılır).</li>
-          <li>Windows ağ türü <b>Özel</b> olmalı; Ortak ağda bağlantı engellenir.</li>
+          <li>Windows ağ türü <b>Özel&#8203;</b> olmalı; Ortak ağda bağlantı engellenir.</li>
           <li>VPN açıksa yerel adresler çalışmayabilir; kapatıp dene.</li>
           <li>Listede birden çok adres varsa TV'nin ağına uyan (genelde 192.168.x.x) adresi dene.</li>
         </ul>
@@ -685,7 +686,7 @@
       <div class="glass acct-in" id="acctIn" hidden>
         <div class="acct-head">
           <span class="acct-avatar" id="acctAvatar" aria-hidden="true"></span>
-          <div><b id="acctName"></b><small class="muted" id="acctUser"></small></div>
+          <div><b id="acctName" translate="no"></b><small class="muted" id="acctUser"></small></div>
         </div>
         <p class="muted" id="acctSync"></p>
         <div class="acct-choice" id="acctChoice" hidden>
@@ -700,12 +701,40 @@
           <button class="quiet small" id="acctLogout">Çıkış yap</button>
           <button class="quiet small" id="acctDelete" title="Bu bilgisayardaki ayarlar silinmez">Hesaptaki kişiselleştirmeyi sil</button>
         </div>
+        <details class="acct-adv" id="acctSessions">
+          <summary>Açık oturumlar</summary>
+          <p class="hint">Tanımadığın cihaz varsa kapat ve parolanı değiştir.</p>
+          <div id="acctSessionList"></div>
+          <div class="toolbar"><button class="quiet small" id="acctSessionsClose" type="button">Diğerlerini kapat</button></div>
+        </details>
         <details class="acct-adv">
-          <summary>Hesabı kapat</summary>
-          <p class="hint">Hesap ve hesaptaki kişiselleştirme silinir; bu bilgisayardaki ayarların olduğu gibi kalır. Bu işlem geri alınamaz.</p>
+          <summary>Parolayı değiştir</summary>
+          <form id="acctPassForm" class="acct-form">
+            <label class="field"><span>Şimdiki parola</span><input id="acctPOld" type="password" autocomplete="current-password" maxlength="256" required></label>
+            <label class="field"><span>Yeni parola <small>En az 15 karakter</small></span><input id="acctPNew" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
+            <label class="field"><span>Yeni parola, yeniden</span><input id="acctPNew2" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
+            <div class="toolbar"><button class="secondary small" type="submit" id="acctPassBtn">Parolayı değiştir</button></div>
+          </form>
+        </details>
+        <details class="acct-adv" id="acctTwo">
+          <summary>İki adımlı giriş</summary>
+          <p class="hint" id="acctTwoText">Girişte parolandan sonra telefonundaki doğrulama uygulamasının kodu da sorulur. Google Authenticator, Microsoft Authenticator gibi bir uygulama yeter.</p>
+          <div id="acctTwoQr" hidden></div>
+          <p id="acctTwoKey" class="iki-kod" translate="no" hidden></p>
+          <form id="acctTwoForm" class="acct-form">
+            <label class="field" id="acctTwoPassRow"><span>Parolan</span><input id="acctTwoPass" type="password" autocomplete="current-password" maxlength="256"></label>
+            <label class="field" id="acctTwoCodeRow"><span>Doğrulama kodu</span><input id="acctTwoCode" autocomplete="one-time-code" maxlength="20" spellcheck="false"></label>
+            <div class="toolbar"><button class="secondary small" type="submit" id="acctTwoBtn">Devam</button></div>
+          </form>
+        </details>
+        <details class="acct-adv">
+          <summary>Verilerim ve hesabı silme</summary>
+          <p class="hint">Sunucudaki hesap bilgilerin, oturumların ve kişiselleştirmen tek dosyada iner.</p>
+          <div class="toolbar"><button class="secondary small" id="acctExport" type="button">Verilerimi indir</button></div>
+          <p class="hint">Hesabını silersen hesabın ve sunucudaki bütün verin kalıcı olarak silinir; bu bilgisayardaki ayarların olduğu gibi kalır. Bu işlem geri alınamaz.</p>
           <form id="acctCloseForm" class="acct-form">
             <label class="field"><span>Parolan</span><input id="acctClosePass" type="password" autocomplete="current-password" maxlength="256" required></label>
-            <div class="toolbar"><button class="secondary small" type="submit" id="acctCloseBtn">Hesabımı kapat</button></div>
+            <div class="toolbar"><button class="secondary small" type="submit" id="acctCloseBtn">Hesabımı sil</button></div>
           </form>
         </details>
       </div>
@@ -719,6 +748,7 @@
         <form id="acctLoginForm" autocomplete="on">
           <label class="giris-alan"><span>Kullanıcı adı</span><input id="acctLUser" name="username" autocomplete="username" maxlength="100" spellcheck="false" required></label>
           <label class="giris-alan"><span>Parola</span><input id="acctLPass" name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+          <label class="giris-alan" id="acctLCodeRow" hidden><span>Doğrulama kodu <small>6 hane ya da yedek kod</small></span><input id="acctLCode" name="code" autocomplete="one-time-code" maxlength="20" spellcheck="false"></label>
           <label class="giris-onay"><input type="checkbox" id="acctRemember" checked><span>Beni hatırla</span></label>
           <button class="giris-dugme" type="submit" id="acctLoginBtn">Giriş yap</button>
           <button class="giris-bag" type="button" data-acct="forgot">Şifremi unuttum</button>
@@ -731,7 +761,7 @@
         <form id="acctCodeForm" autocomplete="on" hidden>
           <label class="giris-alan"><span>Kullanıcı adı</span><input id="acctCUser" name="username" autocomplete="username" maxlength="100" spellcheck="false" required></label>
           <label class="giris-alan"><span>Kod</span><input id="acctCode" class="kod" name="code" autocomplete="one-time-code" maxlength="20" placeholder="XXXX-XXXX" spellcheck="false" required></label>
-          <label class="giris-alan"><span>Yeni şifre <small>En az 12 karakter</small></span><input id="acctCPass" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
+          <label class="giris-alan"><span>Yeni şifre <small>En az 15 karakter</small></span><input id="acctCPass" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
           <label class="giris-alan"><span>Yeni şifre (tekrar)</span><input id="acctCPass2" type="password" autocomplete="new-password" maxlength="256" required></label>
           <button class="giris-dugme" type="submit" id="acctCodeBtn">Şifreyi değiştir</button>
           <div class="giris-alt"><button class="giris-bag" type="button" data-acct="forgot">Geri</button></div>
@@ -740,7 +770,7 @@
           <label class="giris-alan"><span>Ad soyad</span><input id="acctRName" name="name" autocomplete="name" maxlength="80" required></label>
           <label class="giris-alan"><span>Kullanıcı adı <small>Küçük harf, rakam ve . _ - ; Türkçe harf yok</small></span><input id="acctRUser" name="username" autocomplete="username" maxlength="100" spellcheck="false" required></label>
           <label class="giris-alan"><span>E-posta <small>İsteğe bağlı</small></span><input id="acctREmail" name="email" type="email" autocomplete="email" maxlength="120" spellcheck="false"></label>
-          <label class="giris-alan"><span>Parola <small>En az 12 karakter</small></span><input id="acctRPass" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
+          <label class="giris-alan"><span>Parola <small>En az 15 karakter</small></span><input id="acctRPass" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
           <label class="giris-alan"><span>Parola (tekrar)</span><input id="acctRPass2" type="password" autocomplete="new-password" maxlength="256" required></label>
           <label class="giris-onay"><input type="checkbox" id="acctConsent"><span><a href="#" data-go="legal" data-legal="kosullar">Kullanım koşullarını</a> okudum, kabul ediyorum; <a href="#" data-go="legal" data-legal="kvkk">KVKK aydınlatma metnini</a> okudum.</span></label>
           <button class="giris-dugme" type="submit" id="acctRegisterBtn">Kayıt ol</button>
@@ -760,7 +790,7 @@
       <div class="glass">
         <h3><img class="g" src="gorsel/sunucu.svg" alt="">Sunucu <small id="acctLight" class="acct-light"></small></h3>
         <div class="row try"><input id="acctServer" aria-label="Hesap sunucusu adresi" placeholder="Kendiliğinden bulunur" spellcheck="false"><button class="secondary" id="acctServerSave">Kaydet</button></div>
-        <p class="hint">Yalnız hesap ve güncelleme içindir; sunucu kapalıyken çeviri tam çalışır. Boş bırakırsan kendi sunucumuz Tailscale ağında kendiliğinden bulunur. Başka sunucu için adresini yaz: https://ad.ağ.ts.net. Adres değişince oturum kapanır.</p>
+        <p class="hint">Yalnız hesap içindir; sunucu kapalıyken çeviri tam çalışır. Boş bırakırsan kendi sunucumuz Tailscale ağında kendiliğinden bulunur. Başka sunucu için adresini yaz: https://ad.ağ.ts.net. Adres değişince oturum kapanır.</p>
       </div>
       </div>
       </div>
@@ -811,12 +841,13 @@
             <p class="ab-bas"><img src="favicon.ico" alt=""><span><b>Alachemin</b><small id="aboutVersion"></small></span></p>
             <p class="muted">Veri klasörü: <code id="dataFolder"></code></p>
           </div>
+          <div class="panel rows"><div class="set-row"><span class="rt"><b>Dil</b><small>Yalnız arayüzün dili; oyun çevirisi ve sözlükler değişmez</small></span><div class="dil" role="group" aria-label="Dil" translate="no"><button type="button" data-dil="tr" title="Türkçe" aria-label="Türkçe">TR</button><button type="button" data-dil="en" title="English" aria-label="English">EN</button></div></div></div>
           <div class="glass" id="upBox">
             <h3><img class="g" src="gorsel/guncel.svg" alt="">Güncelleme</h3>
             <p class="hint" id="upState"></p>
             <div class="up-preview" id="upPreview" hidden>
               <div class="up-fromto"><span>Kurulu <b id="upFrom"></b></span><span class="up-arrow" aria-hidden="true">→</span><span>Yeni <b id="upTo"></b></span><small id="upSize"></small></div>
-              <div class="up-notes" id="upNotes"></div>
+              <div class="up-notes" id="upNotes" lang="tr" translate="no"></div>
             </div>
             <div class="toolbar"><button class="secondary" id="upCheck">Güncellemeleri denetle</button><button class="primary" id="upDownload" hidden>İndir ve kur</button><button class="primary" id="upApply" hidden>Kur ve yeniden başlat</button></div>
             <label class="check"><input type="checkbox" id="upOnStart"><span>Açılışta denetle (yalnız haber verir, kendiliğinden kurmaz)</span></label>
@@ -831,7 +862,7 @@
           <div class="glass">
             <div class="toolbar"><button class="secondary small" data-copylog>Günlüğü kopyala</button></div>
             <p class="hint">Son ~300 satır panoya gider; anahtar benzeri değerler maskelenir.</p>
-            <p class="muted">Yayıncı: ALACHEM Biyoteknoloji ve Endüstriyel Ltd. Şti. · Lisans: GNU GPL 3.0 ya da sonrası (kurulum klasöründe <code>LICENSE</code>). Program hiçbir garanti olmadan dağıtılır.</p>
+            <p class="muted">Yayıncı: ALACHEM Biyoteknoloji ve Endüstriyel Ürünler Ltd. Şti. · Lisans: GNU GPL 3.0 ya da sonrası (kurulum klasöründe <code>LICENSE</code>). Program hiçbir garanti olmadan dağıtılır.</p>
             <p class="muted">Üçüncü taraf bileşenlerin lisansları kurulum klasöründeki <code>THIRD-PARTY-NOTICES.md</code> dosyasında. Telemetri yok; çeviri yalnız seçtiğin motora, yalnız altyazı metniyle gider.</p>
             <div class="toolbar"><button class="secondary small" data-go="legal">Gizlilik ve yasal metinler</button></div>
           </div>
@@ -843,7 +874,7 @@
       <header class="page-head"><img class="pg" src="gorsel/yasal.svg" alt=""><h1>Gizlilik ve yasal</h1><p>KVKK aydınlatma metni, gizlilik, kullanım koşulları ve şirket bilgileri.</p></header>
       <div class="legal-wrap fill">
         <nav class="legal-tabs" role="tablist" id="legalTabs" aria-label="Yasal metinler"></nav>
-        <article class="legal-text kay" id="legalText" tabindex="0"></article>
+        <article class="legal-text kay" id="legalText" lang="tr" translate="no" tabindex="0"></article>
       </div>
     </section>
   </main>
@@ -866,13 +897,24 @@
     <form method="dialog">
       <header><h2 id="wnTitle">Yenilikler</h2><button class="quiet small" value="cancel" aria-label="Kapat">✕</button></header>
       <p class="muted" id="wnSub"></p>
-      <div class="up-notes" id="wnNotes"></div>
+      <div class="up-notes" id="wnNotes" lang="tr" translate="no"></div>
       <footer><span></span><button class="primary" value="default">Tamam</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="delDialog" class="fb-dialog" aria-labelledby="delTitle">
+    <form method="dialog">
+      <header><h2 id="delTitle">Çeviri modeli silinsin mi?</h2><button class="quiet small" value="cancel" aria-label="Kapat">✕</button></header>
+      <p><b id="delName"></b> · <span id="delSize"></span></p>
+      <p class="muted">Dosyaları bu bilgisayardan silinir; Windows yönetici izni isteyebilir. İstediğin zaman yeniden indirebilirsin.</p>
+      <p id="delUsed">Şu an kullandığın çeviri modeli bu. Silersen, yeniden indirene ya da başka bir motor seçene kadar çeviri yapılamaz.</p>
+      <footer><button class="ghost" value="delete">Sil</button><button class="primary" value="cancel" autofocus>Vazgeç</button></footer>
     </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="alachem-yasal.js"></script>
+  <script src="dil.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

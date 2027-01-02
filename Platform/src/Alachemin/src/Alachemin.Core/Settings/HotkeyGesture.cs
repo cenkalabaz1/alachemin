@@ -25,19 +25,22 @@ public static class HotkeyActions
         _ => action,
     };
 
-    /// <summary>Varsayılan tuş: hepsi Ctrl+Alt+harf.</summary>
+    /// <summary>
+    /// Varsayılan tuş: Ctrl+Alt+harf, ek alanlarda Ctrl+Alt+F1–F3. Türkçe klavyede AltGr = Ctrl+Alt olduğundan ₺ (T), € (E) ve > £ # (1 2 3) yazdıran tuşlar,
+    /// TabletDeck'in varsayılanları olduğundan G, P ve O kullanılmaz.
+    /// </summary>
     public static string Default(string action) => action switch
     {
-        Toggle => "Ctrl+Alt+T",
+        Toggle => "Ctrl+Alt+B",
         Overlay => "Ctrl+Alt+H",
         Reset => "Ctrl+Alt+R",
-        Pause => "Ctrl+Alt+P",
+        Pause => "Ctrl+Alt+D",
         ClickThrough => "Ctrl+Alt+C",
-        Move => "Ctrl+Alt+O",
-        Area1 => "Ctrl+Alt+1",
-        Area2 => "Ctrl+Alt+2",
-        Area3 => "Ctrl+Alt+3",
-        Screen => "Ctrl+Alt+E",
+        Move => "Ctrl+Alt+K",
+        Area1 => "Ctrl+Alt+F1",
+        Area2 => "Ctrl+Alt+F2",
+        Area3 => "Ctrl+Alt+F3",
+        Screen => "Ctrl+Alt+F",
         FreeArea => "Ctrl+Alt+A",
         _ => "",
     };
@@ -123,6 +126,25 @@ public readonly record struct HotkeyGesture(uint Modifiers, uint Key)
 public static class HotkeyMap
 {
     public static Dictionary<string, string> Defaults() => HotkeyActions.All.ToDictionary(a => a, HotkeyActions.Default);
+
+    /// <summary>1.0.6 ve öncesinin, 1.0.7'de değişen varsayılanları.</summary>
+    private static readonly (string Action, string Old)[] OldDefaults =
+        [(HotkeyActions.Toggle, "Ctrl+Alt+T"), (HotkeyActions.Pause, "Ctrl+Alt+P"), (HotkeyActions.Move, "Ctrl+Alt+O"), (HotkeyActions.Screen, "Ctrl+Alt+E"),
+         (HotkeyActions.Area1, "Ctrl+Alt+1"), (HotkeyActions.Area2, "Ctrl+Alt+2"), (HotkeyActions.Area3, "Ctrl+Alt+3")];
+
+    /// <summary>Eski varsayılanda kalan tuşları yenisine geçirir. Kullanıcının seçtiği tuşlara dokunmaz; yeni tuşu başka eyleme vermişse eskisi kalır.</summary>
+    public static Dictionary<string, string> Upgrade(IReadOnlyDictionary<string, string>? saved)
+    {
+        var result = new Dictionary<string, string>(saved ?? new Dictionary<string, string>());
+        foreach (var (action, old) in OldDefaults)
+        {
+            var next = HotkeyGesture.Parse(HotkeyActions.Default(action));
+            if (result.TryGetValue(action, out var text) && HotkeyGesture.Parse(text) == HotkeyGesture.Parse(old)
+                && !result.Any(p => p.Key != action && HotkeyGesture.Parse(p.Value) == next))
+                result[action] = HotkeyActions.Default(action);
+        }
+        return result;
+    }
 
     /// <summary>
     /// Kayıtlı eşlemeyi düzeltir: bilinmeyen eylem atılır; geçersiz/eksik tuş varsayılana döner; başka eylemin zaten

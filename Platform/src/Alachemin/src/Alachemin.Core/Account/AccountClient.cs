@@ -8,6 +8,8 @@ namespace Alachemin.Core.Account;
 public sealed class AccountException(string message, HttpStatusCode? status = null) : InvalidOperationException(message)
 {
     public HttpStatusCode? Status { get; } = status;
+    /// <summary>Parola doğru, iki adımlı giriş kodu bekleniyor.</summary>
+    public bool NeedsCode { get; init; }
     public bool SessionEnded => Status is HttpStatusCode.Unauthorized;
 }
 
@@ -23,7 +25,7 @@ public sealed record AccountSettings(JsonObject? Data, string? Hash, string? Dev
 public sealed class AccountClient(HttpClient http, Uri server)
 {
     public const string CookieName = "alachemin_oturum";
-    public const string LegalVersion = "2026-12-06";
+    public const string LegalVersion = "2027-01-02";
     public static readonly Uri DefaultServer = new("http://127.0.0.1:49755/");
 
     /// <summary>Kendi sunucumuz: bağlı Tailscale ağındaki "alachemin" servisi. Ağın adı koda yazılmaz, Tailscale kartından okunur; başka kartın söylediği ada güvenilmez. Yoksa null.</summary>
@@ -76,10 +78,10 @@ public sealed class AccountClient(HttpClient http, Uri server)
 
     /// <summary>Giriş; başarılıysa <see cref="Session"/> dolar. Sunucuda oturum hep 30 günlüktür; "hatırla" seçilmediyse çağıran
     /// anahtarı diske yazmaz ve uygulama kapanınca oturumu kapatır.</summary>
-    public async Task LoginAsync(string username, string password, CancellationToken ct = default)
+    public async Task LoginAsync(string username, string password, string? code = null, CancellationToken ct = default)
     {
         Session = null;
-        await SendAsync(HttpMethod.Post, "api/hesap/giris", new { username, password, remember = true }, ct);
+        await SendAsync(HttpMethod.Post, "api/hesap/giris", new { username, password, remember = true, code }, ct);
         if (Session is null) throw new AccountException("Sunucu oturum açmadı.");
     }
 
@@ -91,7 +93,7 @@ public sealed class AccountClient(HttpClient http, Uri server)
             new { username, name, password, email = string.IsNullOrWhiteSpace(email) ? null : email.Trim(), consent = consent ? LegalVersion : null }, ct);
         var status = (string?)j["status"] ?? "";
         // Kayıtla açılan oturum kısa ömürlü bir çerezdir; masaüstü için hatırlanan (30 gün) oturum açılır.
-        if (status == "etkin") await LoginAsync(username, password, ct);
+        if (status == "etkin") await LoginAsync(username, password, null, ct);
         return status;
     }
 
@@ -113,7 +115,23 @@ public sealed class AccountClient(HttpClient http, Uri server)
         finally { Session = null; }
     }
 
-    /// <summary>Hesabı kapatır (parola onayıyla). Hesaptaki kişiselleştirme de silinir.</summary>
+    public Task ChangePasswordAsync(string current, string next, CancellationToken ct = default) => SendAsync(HttpMethod.Post, "api/hesap/parola", new { current, @new = next }, ct);
+    /// <summary>Hesabın açık olduğu cihazlar: { list: [{ id, son_kullanim, ip, tarayici, bu }] }.</summary>
+    public Task<JsonNode> SessionsAsync(CancellationToken ct = default) => AccountCallAsync(HttpMethod.Get, "api/hesap/oturumlar", null, ct);
+    /// <summary>Bir oturumu, id boşsa bu bilgisayar dışındaki hepsini kapatır.</summary>
+    public Task CloseSessionAsync(string id, CancellationToken ct = default) => AccountCallAsync(HttpMethod.Post, "api/hesap/oturumlar/kapat", new { id }, ct);
+    /// <summary>İki adımlı giriş. Boş işlem durumu sorar: { kalan } (kapalıysa null); "baslat" → { secret, qr }, "ac" → { codes }, "kapat".</summary>
+    public Task<JsonNode> TwoStepAsync(string action, string password, string code, CancellationToken ct = default) => action is "baslat" or "ac" or "kapat"
+        ? AccountCallAsync(HttpMethod.Post, "api/hesap/iki-adim/" + action, new { password, code }, ct) : AccountCallAsync(HttpMethod.Get, "api/hesap/iki-adim", null, ct);
+    /// <summary>Sunucudaki bütün kaydım.</summary>
+    public Task<JsonNode> ExportAsync(CancellationToken ct = default) => AccountCallAsync(HttpMethod.Get, "api/hesap/verilerim", null, ct);
+    private async Task<JsonNode> AccountCallAsync(HttpMethod method, string path, object? body, CancellationToken ct)
+    {
+        try { return await SendAsync(method, path, body, ct); }
+        catch (AccountException e) when (e.Status is HttpStatusCode.NotFound) { throw new AccountException("Sunucunun güncellenmesi gerekiyor.", e.Status); }   // önceki sunucu sürümünde bu uçlar yok
+    }
+
+    /// <summary>Hesabı ve sunucudaki bütün verisini siler (parola onayıyla).</summary>
     public async Task CloseAccountAsync(string password, CancellationToken ct = default)
     {
         await SendAsync(HttpMethod.Post, "api/ayarlar/hesabi-kapat", new { password }, ct);
@@ -142,6 +160,7 @@ public sealed class AccountClient(HttpClient http, Uri server)
         limit.CancelAfter(timeout ?? TimeSpan.FromSeconds(20));
         using var req = new HttpRequestMessage(method, new Uri(Server, path));
         req.Headers.Add("X-Alachem", "1");
+        req.Headers.TryAddWithoutValidation("User-Agent", "Alachemin (Windows; " + new string([.. Environment.MachineName.Where(char.IsAsciiLetterOrDigit)]) + ")");   // açık oturumlar listesinde cihazın adı
         if (Session is { Length: > 0 }) req.Headers.Add("Cookie", $"{CookieName}={Session}");
         if (body is HttpContent ready) req.Content = ready;
         else if (body is not null) req.Content = JsonContent.Create(body, options: Settings.AppSettings.JsonOptions);
@@ -159,7 +178,7 @@ public sealed class AccountClient(HttpClient http, Uri server)
             {
                 if (res.StatusCode == HttpStatusCode.Unauthorized) Session = null;
                 var msg = j?["error"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
-                throw new AccountException(string.IsNullOrWhiteSpace(msg) ? $"Hesap sunucusu hata verdi ({(int)res.StatusCode})." : msg, res.StatusCode);
+                throw new AccountException(string.IsNullOrWhiteSpace(msg) ? $"Hesap sunucusu hata verdi ({(int)res.StatusCode})." : msg, res.StatusCode) { NeedsCode = j?["kod"] is JsonValue k && k.TryGetValue<bool>(out var b) && b };
             }
             // Otel/ağ giriş sayfası gibi JSON olmayan yanıt "oturum yok" ya da "hesap boş" sayılmaz: oturum silinir, hesap ezilirdi.
             return j ?? throw new AccountException("Hesap sunucusundan beklenmeyen yanıt geldi.");

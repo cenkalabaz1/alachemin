@@ -6,7 +6,7 @@ namespace Alachemin.App;
 
 /// <summary>
 /// Çevrimdışı modeller: indirme (yalnız kullanıcı düğmeye basınca, aynı anda bir tane), seçim, silme ve
-/// seçili modelin tek kopya motoru. Model değişince eski motor kapatılır (ekran kartı belleği boşalsın).
+/// seçili modelin tek kopya motoru. İnen dosyalar veri klasöründe bekler; setup yönetici izniyle programın yanına koyar. Model değişince eski motor kapatılır (ekran kartı belleği boşalsın).
 /// </summary>
 public sealed class ModelInstaller(AppServices services) : IDisposable
 {
@@ -15,6 +15,7 @@ public sealed class ModelInstaller(AppServices services) : IDisposable
     private readonly Lock _gate = new();
     private CancellationTokenSource? _cts;
     private string? _downloadingId;
+    private bool _placing;
     private ITranslator? _engine;
     private string? _engineId;
     private int _engineThreads;
@@ -24,7 +25,10 @@ public sealed class ModelInstaller(AppServices services) : IDisposable
     public event Action<object>? Changed;
 
     public static string FolderOf(ModelSpec spec) => Path.Combine(AppPaths.Models, spec.Id);
-    public static bool IsInstalled(ModelSpec spec) => ModelDownloader.IsInstalled(FolderOf(spec), spec);
+    public static bool IsInstalled(ModelSpec spec) => spec.Files.All(f => ModelDownloader.Has(FolderOf(spec), f));
+    private static string DownloadsOf(ModelSpec spec) => Path.Combine(AppPaths.ModelDownloads, spec.Id);
+    /// <summary>İnmiş ama program klasörüne konmamış (izin verilmemiş).</summary>
+    private static bool IsWaiting(ModelSpec spec) => !IsInstalled(spec) && spec.Files.All(f => ModelDownloader.Has(FolderOf(spec), f) || ModelDownloader.Has(DownloadsOf(spec), f));
 
     /// <summary>Ayarlardaki model; tanınmıyorsa OPUS-MT.</summary>
     public ModelSpec Selected => ModelSpec.Find(services.Settings.OfflineModel) ?? ModelSpec.OpusMtEnTr;
@@ -68,6 +72,7 @@ public sealed class ModelInstaller(AppServices services) : IDisposable
         selected = Selected.Id,
         informal = services.Settings.InformalAddress,
         downloading = _downloadingId,
+        placing = _placing,
         doneMb = _progress is null ? 0 : Math.Round(_progress.Done / 1048576.0),
         error = _error,
         freeGb = FreeGb(),
@@ -80,22 +85,49 @@ public sealed class ModelInstaller(AppServices services) : IDisposable
             gguf = m.Engine == ModelEngine.Gguf,
             totalMb = Math.Round(m.TotalBytes / 1048576.0),
             installed = IsInstalled(m),
+            waiting = IsWaiting(m),
         }),
     };
 
-    private static double FreeGb()
+    private static double FreeGb() => Math.Round(Free(AppPaths.Models) / 1073741824.0, 1);
+
+    private static long Free(string folder)
     {
-        try { return Math.Round(new DriveInfo(Path.GetPathRoot(AppPaths.Models)!).AvailableFreeSpace / 1073741824.0, 1); }
-        catch (IOException) { return -1; }
+        try { return new DriveInfo(Path.GetPathRoot(folder)!).AvailableFreeSpace; }
+        catch (IOException) { return long.MaxValue; }
+    }
+
+    /// <summary>Yerleştirme teker teker kopyalar ve kaynağı siler: aynı diskte inecek kadar + en büyük dosya kadar yer gerekir.</summary>
+    private static void CheckSpace(ModelSpec spec)
+    {
+        void Need(string folder, long bytes)
+        {
+            var free = Free(folder);
+            if (free < bytes * 1.02) throw new InvalidOperationException($"Diskte yer yok: {bytes / 1073741824.0:0.0} GB gerekiyor, {free / 1073741824.0:0.0} GB boş.");
+        }
+        var missing = spec.Files.Where(f => !ModelDownloader.Has(FolderOf(spec), f)).ToList();
+        var download = Math.Max(0, missing.Sum(f => f.Size) - ModelDownloader.BytesOnDisk(DownloadsOf(spec), spec));
+        if (AppPaths.Setup is null) { Need(AppPaths.ModelDownloads, download); return; }
+        if (string.Equals(Path.GetPathRoot(AppPaths.Models), Path.GetPathRoot(AppPaths.ModelDownloads), StringComparison.OrdinalIgnoreCase))
+            Need(AppPaths.Models, download + missing.Max(f => f.Size));
+        else { Need(AppPaths.ModelDownloads, download); Need(AppPaths.Models, missing.Sum(f => f.Size)); }
+    }
+
+    /// <summary>Program klasörünü yalnız setup değiştirir; Windows yönetici izni sorar.</summary>
+    private static async Task RunSetupAsync(string action, ModelSpec spec)
+    {
+        using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(AppPaths.Setup!, [action, spec.Id])
+            { UseShellExecute = false, RedirectStandardError = true, StandardErrorEncoding = System.Text.Encoding.UTF8, WorkingDirectory = Path.GetTempPath() })!;
+        var error = await p.StandardError.ReadToEndAsync();
+        await p.WaitForExitAsync();
+        if (p.ExitCode != 0) throw new InvalidOperationException(error.Trim());
     }
 
     public void Start(string id)
     {
         var spec = ModelSpec.Find(id) ?? throw new InvalidOperationException("Bilinmeyen model.");
         if (IsInstalled(spec) || _cts is not null) return;
-        var free = FreeGb();
-        if (free >= 0 && free * 1073741824.0 < spec.TotalBytes * 1.05 - ModelDownloader.BytesOnDisk(FolderOf(spec), spec))
-            throw new InvalidOperationException($"Diskte yer yok: {spec.TotalBytes / 1073741824.0:0.0} GB gerekiyor, {free:0.0} GB boş.");
+        CheckSpace(spec);
         _error = null;
         _progress = null;
         var cts = new CancellationTokenSource();
@@ -107,10 +139,22 @@ public sealed class ModelInstaller(AppServices services) : IDisposable
         {
             try
             {
-                await new ModelDownloader(Http).DownloadAsync(spec, FolderOf(spec), progress, cts.Token);
+                await new ModelDownloader(Http).DownloadAsync(spec, DownloadsOf(spec), progress, cts.Token, f => AppPaths.Setup is not null && ModelDownloader.Has(FolderOf(spec), f));
                 Log.Info("Model indirildi ve doğrulandı: " + spec.Id);
+                if (AppPaths.Setup is not null)
+                {
+                    _placing = true;
+                    Changed?.Invoke(Info());
+                    await RunSetupAsync("--motor-koy", spec);
+                    Log.Info("Model yerleştirildi: " + FolderOf(spec));
+                }
             }
             catch (OperationCanceledException) { _error = "İndirme durduruldu."; }
+            catch (Exception e) when (_placing && e is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                _error = $"Model indi ama yerine konmadı. {e.Message} Yeniden dene'ye basarsan bir daha inmez.";
+                Log.Warn("Model yerleştirilemedi: " + e.Message);
+            }
             catch (Exception e) when (e is HttpRequestException or IOException or InvalidOperationException or UnauthorizedAccessException)
             {
                 _error = "İndirilemedi: " + e.Message;
@@ -120,6 +164,7 @@ public sealed class ModelInstaller(AppServices services) : IDisposable
             {
                 _cts = null;
                 _downloadingId = null;
+                _placing = false;
                 cts.Dispose();
                 services.ModelChanged();
                 Changed?.Invoke(Info());
@@ -138,7 +183,7 @@ public sealed class ModelInstaller(AppServices services) : IDisposable
     }
 
     /// <summary>Modelin dosyalarını siler (kullanıcı onayıyla, arayüzden). Seçili ve çalışan motor önce kapatılır.</summary>
-    public void Delete(string id)
+    public async Task DeleteAsync(string id)
     {
         var spec = ModelSpec.Find(id) ?? throw new InvalidOperationException("Bilinmeyen model.");
         if (_downloadingId == spec.Id) throw new InvalidOperationException("Önce indirmeyi durdur.");
@@ -146,11 +191,17 @@ public sealed class ModelInstaller(AppServices services) : IDisposable
         {
             if (_engineId == spec.Id) { (_engine as IDisposable)?.Dispose(); _engine = null; _engineId = null; }
         }
-        var folder = FolderOf(spec);
-        if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
-        Log.Info("Model silindi: " + spec.Id);
-        services.ModelChanged();
-        Changed?.Invoke(Info());
+        try
+        {
+            if (AppPaths.Setup is not null) await RunSetupAsync("--motor-sil", spec);
+            if (Directory.Exists(DownloadsOf(spec))) Directory.Delete(DownloadsOf(spec), recursive: true);
+            Log.Info("Model silindi: " + spec.Id);
+        }
+        finally
+        {
+            services.ModelChanged(); // izin verilmediyse motor yeniden açılır
+            Changed?.Invoke(Info());
+        }
     }
 
     public void Cancel() => _cts?.Cancel();
