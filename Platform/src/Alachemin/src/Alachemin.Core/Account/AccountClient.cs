@@ -154,6 +154,12 @@ public sealed class AccountClient(HttpClient http, Uri server)
 
     public Task DeleteSettingsAsync(CancellationToken ct = default) => SendAsync(HttpMethod.Post, "api/ayarlar/sil", new { }, ct);
 
+    /// <summary>Sunucudaki ortak kütüphane: { list: [{ id, name, game, version, terms, updated }] }.</summary>
+    public Task<JsonNode> LibrariesAsync(CancellationToken ct = default) => AccountCallAsync(HttpMethod.Get, "api/kutuphane", null, ct);
+    public Task<JsonNode> LibraryAsync(string id, CancellationToken ct = default) => AccountCallAsync(HttpMethod.Get, "api/kutuphane/" + Uri.EscapeDataString(id), null, ct);
+    public Task PutLibraryAsync(JsonNode library, CancellationToken ct = default) => AccountCallAsync(HttpMethod.Post, "api/kutuphane", library, ct);
+    public Task DeleteLibraryAsync(string id, CancellationToken ct = default) => AccountCallAsync(HttpMethod.Post, $"api/kutuphane/{Uri.EscapeDataString(id)}/sil", new { }, ct);
+
     private async Task<JsonNode> SendAsync(HttpMethod method, string path, object? body, CancellationToken ct, TimeSpan? timeout = null)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);

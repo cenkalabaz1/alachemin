@@ -422,8 +422,10 @@ details.adv summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .acct-list.no li::marker { content: "–  "; }
 .acct-ses { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .acct-ses small { display: block; }
-.acct-adv { margin-top: 14px; font-size: 13px; }
-.acct-adv summary { cursor: pointer; color: var(--muted); margin-bottom: 8px; }
+.acct-adv { border-top: 1px solid var(--hair, var(--edge)); font-size: 13px; } .acct-adv[open] { padding-bottom: 14px; }
+.toolbar + .acct-adv { margin-top: 14px; }
+.acct-adv summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; font-size: 14px; font-weight: 600; list-style: none; }
+.acct-adv summary::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid var(--muted); border-width: 0 1.7px 1.7px 0; transform: rotate(-45deg); } .acct-adv[open] summary::after { transform: rotate(45deg); }
 
 /* Giriş kartı */
 .giris-kart { width: 100%; max-width: 520px; margin: 0 auto; box-sizing: border-box; padding: 16px 24px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); }

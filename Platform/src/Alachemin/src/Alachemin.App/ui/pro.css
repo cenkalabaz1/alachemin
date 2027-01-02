@@ -44,7 +44,9 @@ small { font-size: 13px; }
 .rail { display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--hair); background: var(--bg); min-width: 0; }
 .brand { display: flex; align-items: center; gap: 10px; flex: none; }
 .brand-name { font-size: 15px; font-weight: 700; line-height: 1.2; }
-.mark { width: 28px; height: 28px; flex: none; }
+.brand-name i { margin-left: 5px; color: var(--muted); font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0; }
+.brand-name small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .09em; line-height: 1.3; }
+.mark { width: 32px; height: 32px; flex: none; }
 #nav { display: flex; gap: 6px; flex: none; }
 #nav button { padding: 7px 14px; border-radius: var(--r); border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 550; cursor: pointer; white-space: nowrap; }
 #nav button:hover { color: var(--text); }
@@ -105,7 +107,6 @@ main { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: 
 .glass > :last-child, .glass > .try-out { margin-bottom: 0; }
 .glass .try-out:empty, .glass .hint:empty, .glass p:empty { display: none; }
 #bkSummary { max-height: 130px; }
-.lib-cols { grid-template-columns: minmax(0, 1fr) 330px; }
 .source-cols { grid-template-columns: 330px minmax(0, 1fr); }
 .sub-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); }
 .voice-cols { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
@@ -334,3 +335,7 @@ html[data-density=compact] img.pg { width: 34px; height: 34px; }
 .dil button { position: relative; min-width: 44px; min-height: 30px; padding: 0 6px; border: 0; border-radius: 99px; background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .dil button::after { content: ""; position: absolute; inset: -7px 0; }
 .dil button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+
+/* Ayar menüsü: dört uygulamada aynı düzen (üstte kişi, altında gruplar) */
+.set-tabs h3 { margin: 10px 12px 2px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0; }
+.set-tabs .set-kisi { border: 1px solid var(--hair); min-height: 52px; } .set-kisi b, .set-kisi small { display: block; } .set-kisi small { color: var(--muted); font-weight: 400; }

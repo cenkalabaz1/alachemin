@@ -1,7 +1,10 @@
 {
- "surum": "1.0.11",
+ "surum": "1.0.12",
  "tarih": "2027-01-02",
  "notlar": [
-  "Güncelleme ekranı dört uygulamada aynı oldu: üstteki düğme yenilikleri açar, indirme ana sayfada görünür"
+  "Oyun sözlüklerin ve eklediğin kütüphaneler hesabına kaydedilir",
+  "Sunucudaki ortak kütüphaneden oyun sözlüğü indirilir: Ayarlar › Sözlükler",
+  "Sol üstteki başlık dört uygulamada aynı: simge, ad, sürüm ve ALACHEM",
+  "Yedek indirme, geri dönme ve paket yükleme kaldırıldı; sunucu yedeği Kontrol'de"
  ]
 }

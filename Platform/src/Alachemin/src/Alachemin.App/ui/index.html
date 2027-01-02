@@ -13,7 +13,7 @@
   <aside class="rail">
     <div class="brand">
       <img class="mark" src="favicon.ico" alt="">
-      <div class="brand-name" translate="no">Alachemin</div>
+      <div class="brand-name" translate="no">Alachemin<i id="brandVersion"></i><small>ALACHEM</small></div>
     </div>
     <nav id="nav">
       <button data-page="home" class="active"><img class="g" src="gorsel/ana.svg" alt="">Ana sayfa</button>
@@ -31,6 +31,8 @@
 
   <main id="pages">
     <nav id="setTabs" class="set-tabs sn" aria-label="Ayarlar" hidden>
+      <button class="set-kisi" data-tab="account" data-grup="hesap"><img class="g" src="gorsel/hesap.svg" alt=""><span><b id="setAcctName">Hesap</b><small id="setAcctSub">Giriş yapılmadı</small></span></button>
+      <h3>Çeviri</h3>
       <button data-tab="source" data-grup="kaynak"><img class="g" src="gorsel/kaynak.svg" alt=""><span>Görüntü kaynağı</span></button>
       <button data-tab="translate" data-grup="ceviri"><img class="g" src="gorsel/ceviri.svg" alt=""><span>Çeviri ve sözlük</span></button>
       <button class="alt" data-tab="glossaries" data-grup="ceviri" hidden><span>Sözlükler</span></button>
@@ -39,7 +41,7 @@
       <button class="alt" data-tab="tv" data-grup="cikis" hidden><span>TV</span></button>
       <button class="alt" data-tab="voice" data-grup="cikis" hidden><span>Dublaj (deneysel)</span></button>
       <button data-tab="history" data-grup="gecmis"><img class="g" src="gorsel/gecmis.svg" alt=""><span>Geçmiş</span></button>
-      <button data-tab="account" data-grup="hesap"><img class="g" src="gorsel/hesap.svg" alt=""><span>Hesap</span></button>
+      <h3>Genel</h3>
       <button data-tab="about" data-grup="uygulama"><img class="g" src="gorsel/ayarlar.svg" alt=""><span>Uygulama</span></button>
       <button class="alt" data-tab="theme" data-grup="uygulama" hidden><span>Tema</span></button>
       <button class="alt" data-tab="shortcuts" data-grup="uygulama" hidden><span>Kısayollar</span></button>
@@ -127,25 +129,10 @@
         <div><h1>Kütüphane</h1><p>Oyunların. Birini seç, başlat; her oyunun kendi ayarı, görünümü ve sözlüğü var.</p></div>
         <div class="row lib-add"><input id="libNewName" aria-label="Oyun adı" maxlength="80" spellcheck="false" placeholder="Oyun adı"><button class="primary" id="libAdd">Oyun ekle</button></div>
       </header>
-      <div class="cols lib-cols">
-        <div class="col">
+      <div class="cols"><div class="col">
           <label class="check"><input type="checkbox" id="libAuto"><span>Oyunu otomatik tanı: pencere adından ya da altyazıdaki adlardan (Lucia, Vice City…) oyunu anlar, o oyuna geçer ve sözlüğünü kurar</span></label>
           <div class="lib-grid games kay fill" id="libGames"></div>
-        </div>
-        <div class="col">
-          <div class="glass">
-            <h3><img class="g" src="gorsel/yedek.svg" alt="">Profiller ve yedek</h3>
-            <p class="muted">Bütün oyun profilleri, sözlükler, eklenen kütüphaneler ve ayarlar tek dosyaya yedeklenir; başka bilgisayarda geri yüklenir. API anahtarları, modeller ve çeviri geçmişi yedeğe girmez.</p>
-            <p class="muted">Tek oyunu paylaşmak için oyunun sayfasındaki <b>Paylaşım dosyası</b>nı kullan.</p>
-            <div class="toolbar"><button class="secondary" id="bkExport">Hepsini yedekle</button><button class="secondary" id="bkOpen">Yedeği geri yükle</button></div>
-            <div class="pack-preview" id="bkPreview" hidden>
-              <p class="kay" id="bkSummary"></p>
-              <p class="hint">Geri yükleme şu anki ayarların yerine geçer; aynı adlı sözlükler yedektekiyle değişir, diğerleri kalır.</p>
-              <div class="toolbar"><button class="primary" id="bkApply">Geri yükle</button><button class="ghost" id="bkCancel">Vazgeç</button></div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </div></div>
     </section>
 
     <!-- OYUN SAYFASI: seçili oyunun durumu, ayarları ve sözlüğü -->
@@ -701,14 +688,8 @@
           <button class="quiet small" id="acctLogout">Çıkış yap</button>
           <button class="quiet small" id="acctDelete" title="Bu bilgisayardaki ayarlar silinmez">Hesaptaki kişiselleştirmeyi sil</button>
         </div>
-        <details class="acct-adv" id="acctSessions">
-          <summary>Açık oturumlar</summary>
-          <p class="hint">Tanımadığın cihaz varsa kapat ve parolanı değiştir.</p>
-          <div id="acctSessionList"></div>
-          <div class="toolbar"><button class="quiet small" id="acctSessionsClose" type="button">Diğerlerini kapat</button></div>
-        </details>
         <details class="acct-adv">
-          <summary>Parolayı değiştir</summary>
+          <summary>Parola değiştir</summary>
           <form id="acctPassForm" class="acct-form">
             <label class="field"><span>Şimdiki parola</span><input id="acctPOld" type="password" autocomplete="current-password" maxlength="256" required></label>
             <label class="field"><span>Yeni parola <small>En az 15 karakter</small></span><input id="acctPNew" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label>
@@ -727,10 +708,19 @@
             <div class="toolbar"><button class="secondary small" type="submit" id="acctTwoBtn">Devam</button></div>
           </form>
         </details>
+        <details class="acct-adv" id="acctSessions">
+          <summary>Açık oturumlar</summary>
+          <p class="hint">Tanımadığın cihaz varsa kapat ve parolanı değiştir.</p>
+          <div id="acctSessionList"></div>
+          <div class="toolbar"><button class="quiet small" id="acctSessionsClose" type="button">Diğerlerini kapat</button></div>
+        </details>
         <details class="acct-adv">
-          <summary>Verilerim ve hesabı silme</summary>
+          <summary>Verilerimi indir</summary>
           <p class="hint">Sunucudaki hesap bilgilerin, oturumların ve kişiselleştirmen tek dosyada iner.</p>
           <div class="toolbar"><button class="secondary small" id="acctExport" type="button">Verilerimi indir</button></div>
+        </details>
+        <details class="acct-adv">
+          <summary>Hesabımı sil</summary>
           <p class="hint">Hesabın hemen kapanır; hesabın ve sunucudaki bütün verin 30 gün sonra kalıcı olarak silinir. Bu sürede giriş yaparsan silmekten vazgeçmiş olursun. Bu bilgisayardaki ayarların olduğu gibi kalır.</p>
           <form id="acctCloseForm" class="acct-form">
             <label class="field"><span>Parolan</span><input id="acctClosePass" type="password" autocomplete="current-password" maxlength="256" required></label>

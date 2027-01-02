@@ -175,15 +175,6 @@ public sealed class HesapEk : IDisposable
         var data = Zip(("manifest.json", new string('a', 500))).ToArray();
         data.AsSpan(30 + "manifest.json".Length, 4).Fill(0xFF);   // sıkıştırılmış veri bozuldu
         Assert.Throws<PackException>(() => GamePack.Read(new MemoryStream(data)));
-        Assert.Throws<BackupException>(() => Backup.Read(new MemoryStream(data)));
-    }
-
-    [Fact]
-    public void Acilinca_devlesen_yedek_reddedilir()
-    {
-        var big = "\"" + new string('a', 1_000_000) + "\"";
-        var e = Assert.Throws<BackupException>(() => Backup.Read(Zip([.. Enumerable.Range(0, 70).Select(i => ($"libraries/a{i}.json", big))])));
-        Assert.Contains("çok büyük", e.Message);
     }
 }
 

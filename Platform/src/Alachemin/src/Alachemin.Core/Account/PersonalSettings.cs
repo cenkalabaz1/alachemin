@@ -9,7 +9,7 @@ public enum SyncStep { Same, Push, Pull, Ask }
 
 /// <summary>
 /// Hesaba kaydedilen KİŞİSELLEŞTİRME: ayarların yalnız beyaz listedeki alanları. Çeviri motoru ve model ayarları,
-/// sunucu/güncelleme ayarları, API anahtarları (zaten settings.json'da değil), sözlükler, kütüphane ve geçmiş hesaba gitmez.
+/// sunucu/güncelleme ayarları, API anahtarları (zaten settings.json'da değil) ve geçmiş hesaba gitmez. Sözlük ve kütüphane dosyaları: PersonalFiles.
 /// Liste bilerek beyaz listedir: ayarlara yeni alan eklenince, buraya yazılmadıkça hesaba gitmez.
 /// </summary>
 public static class PersonalSettings
@@ -34,6 +34,7 @@ public static class PersonalSettings
         "Oyun adı ve oyun profilleri",
         "Kısayollar ve tepsiye küçültme",
         "Seslendirme tercihleri",
+        "Oyun sözlüklerin ve eklediğin kütüphaneler",
     ];
 
     /// <summary>Arayüzde "hesaba kaydedilmeyenler" listesi için (bilgi amaçlı).</summary>
@@ -41,7 +42,6 @@ public static class PersonalSettings
     [
         "Çeviri motoru ve model seçimi, hız ve talimat ayarları",
         "API anahtarları ve eşleme anahtarları",
-        "Sözlükler ve oyun kütüphanesi",
         "Çeviri geçmişi ve indirilen modeller",
         "Bu bilgisayara özgü olanlar: çıkış seçimi (OBS/TV), katman ekranı, yerel sunucu, güncelleme",
     ];

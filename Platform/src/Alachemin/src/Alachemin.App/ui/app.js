@@ -1120,7 +1120,7 @@ $("#resetBtn").addEventListener("click", async () => {
 async function boot() {
   try {
     const info = await call("app.info");
-    $("#aboutVersion").textContent = info.version;
+    $("#aboutVersion").textContent = $("#brandVersion").textContent = info.version;
     $("#dataFolder").textContent = info.dataFolder;
     settings = await call("settings.get");
     if (dilEsitle()) return;
@@ -1811,9 +1811,23 @@ function renderLibrary(lib) {
   renderBuiltin(lib.builtin || []);
   renderLastGame();
 }
+let sunucuKutup = []; // sunucudaki ortak kütüphane; girişsizken ve sunucu kapalıyken boş
+async function sunucuKutupAl() {
+  try { sunucuKutup = account?.loggedIn ? (await call("library.server")).list : []; } catch { sunucuKutup = []; }
+  renderBuiltin(libraryCache?.builtin || []);
+}
 function renderBuiltin(list) {
   const bi = $("#libBuiltin");
   bi.replaceChildren();
+  const yonetici = !!account?.user?.admin;
+  for (const s of sunucuKutup) {
+    const yerel = list.find((g) => g.id === s.id && g.user);
+    if (yerel && yerel.version === s.version && yerel.terms === s.terms) continue;
+    const { card, bar } = libCard(s.name, [[`${s.terms} terim · sürüm ${s.version} · `, "oyun: ", veri(s.game)], "Kaynak: Sunucu"], "Sunucuda");
+    libButton(bar, yerel ? "Yenisini indir" : "İndir", "primary", async () => { await afterImport(await call("library.serverGet", { id: s.id })); });
+    if (yonetici && !yerel) libButton(bar, "Sunucudan sil", "quiet", () => sunucudanSil(s));
+    bi.append(card);
+  }
   for (const g of list) {
     const full = g.installed >= g.terms;
     const { card, bar } = libCard(g.name, [g.description, [`${g.terms} terim · sürüm ${g.version} · `, "oyun: ", veri(g.game)], "Kaynak: " + (g.origin || "Uygulama")].filter(Boolean), full ? "Kurulu" : g.installed > 0 ? `${g.installed}/${g.terms}` : "Kurulu değil", full);
@@ -1828,9 +1842,20 @@ function renderBuiltin(list) {
       if (!sor(`"${g.name}" kütüphanesi kaldırılsın mı? Kurulmuş terimler oyunun sözlüğünde kalır.`)) return;
       const r = await call("library.remove", { id: g.id }); renderBuiltin(r.library.builtin || []);
     });
+    if (g.user && yonetici) {
+      const s = sunucuKutup.find((x) => x.id === g.id);
+      if (!s || s.version !== g.version || s.terms !== g.terms) libButton(bar, "Sunucuya koy", "quiet", async () => {
+        sunucuKutup = (await call("library.serverPut", { id: g.id })).list; toast("Sunucuya kondu; herkes indirebilir."); renderBuiltin(libraryCache.builtin || []);
+      });
+      else libButton(bar, "Sunucudan sil", "quiet", () => sunucudanSil(s));
+    }
     bi.append(card);
   }
   if (!bi.children.length) bi.textContent = "Hazır sözlük yok.";
+}
+async function sunucudanSil(s) {
+  if (!sor(`"${s.name}" sunucudan silinsin mi? İndirenlerde kalır.`)) return;
+  sunucuKutup = (await call("library.serverDelete", { id: s.id })).list; renderBuiltin(libraryCache?.builtin || []);
 }
 // Ana sayfa: son (etkin) oyun kartı.
 function renderLastGame() {
@@ -1867,6 +1892,7 @@ async function loadGlossaries() {
     libraryCache = lib; allGlossaries = all;
     renderBuiltin(lib.builtin || []);
     renderAllGlossaries();
+    sunucuKutupAl();
   } catch (err) { toast(err.message, true); }
 }
 function renderAllGlossaries() {
@@ -1993,33 +2019,6 @@ $("#upOnStart").addEventListener("change", () => call("update.setCheck", { check
 $("#upCheck").addEventListener("click", async () => {
   $("#upCheck").disabled = true;
   try { await updateCheck(); Guncelleme.ac(); } catch (err) { toast(err.message, true); } finally { $("#upCheck").disabled = false; }
-});
-
-// Tam yedek (Kütüphane → Profiller ve yedek).
-$("#bkExport").addEventListener("click", async () => {
-  try {
-    const r = await call("backup.export");
-    if (r) toast(`Yedek kaydedildi: ${r.profiles} profil, ${r.glossaries} sözlük, ${r.libraries} kütüphane.`);
-  } catch (err) { toast(err.message, true); }
-});
-$("#bkOpen").addEventListener("click", async () => {
-  try {
-    const b = await call("backup.open");
-    if (!b) return;
-    const when = new Date(b.created).toLocaleString("tr-TR");
-    $("#bkSummary").replaceChildren(veri(`${b.file} — ${when}`), `, sürüm ${b.appVersion}. Profiller: `, b.profiles.length ? veri(b.profiles.join(", ")) : "yok", `. ${b.glossaries} sözlük, ${b.libraries} kütüphane. Etkin oyun: `, b.game ? veri(b.game) : "Genel", ".");
-    $("#bkPreview").hidden = false;
-  } catch (err) { toast(err.message, true); }
-});
-$("#bkCancel").addEventListener("click", () => { $("#bkPreview").hidden = true; });
-$("#bkApply").addEventListener("click", async () => {
-  try {
-    const r = await call("backup.apply");
-    $("#bkPreview").hidden = true;
-    await afterLibrary(r, true);
-    renderView();
-    toast("Yedek geri yüklendi.");
-  } catch (err) { toast(err.message, true); }
 });
 
 // Ana sayfa: deneme kartı mevcut deneme düğmesini kullanır.
@@ -2229,6 +2228,8 @@ function renderAccount(a) {
   $("#acctOut").hidden = inn;
   const chip = $("#acctChip");
   chip.classList.toggle("on", inn);
+  $("#setAcctName").replaceChildren(inn ? veri(a.user.name || a.user.username) : "Hesap");
+  $("#setAcctSub").replaceChildren(inn ? veri("@" + a.user.username) : "Giriş yapılmadı");
   chip.title = inn ? `Hesap: ${a.user.name} (${a.user.username})` : "Hesap: giriş yapılmadı";
   $("#acctDot").hidden = !(inn && (a.choicePending || (a.error && a.online !== false))); // sunucunun kapalı olması uyarı değildir
   if (inn) {

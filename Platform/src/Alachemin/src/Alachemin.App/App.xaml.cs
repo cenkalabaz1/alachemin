@@ -265,6 +265,7 @@ public sealed class AppServices(JsonSettingsStore settingsStore, ISecretStore se
     {
         Alachemin.Core.Packs.BuiltInGlossaries.Refresh();
         _gameDetector = NewDetector();
+        _account?.FilesChanged();
     }
     private long _lastObservedId = -1;
 
@@ -658,6 +659,7 @@ public sealed class AppServices(JsonSettingsStore settingsStore, ISecretStore se
     {
         glossary.Save(GlossaryPath, Settings.GameName);
         _translation?.SetGlossary(glossary);
+        _account?.FilesChanged();
     }
 
     /// <summary>Anahtar değişince motor yeniden kurulur.</summary>
@@ -698,7 +700,7 @@ public sealed class AppServices(JsonSettingsStore settingsStore, ISecretStore se
         }
     }
 
-    /// <summary>Yedekten geri yükleme: ayarlar olduğu gibi yerleşir (oyun değişimi profil kaydı yapılmaz), sözlük yeniden okunur.</summary>
+    /// <summary>Hesaptan alma: ayarlar olduğu gibi yerleşir (oyun değişimi profil kaydı yapılmaz), sözlük yeniden okunur.</summary>
     public void ReplaceSettings(AppSettings settings)
     {
         Settings = settings.Sanitized();

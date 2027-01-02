@@ -8,7 +8,7 @@ using Alachemin.Core.Settings;
 namespace Alachemin.App;
 
 /// <summary>
-/// İsteğe bağlı Alachemin hesabı: giriş/kayıt ve KİŞİSELLEŞTİRME eşitlemesi (yalnız <see cref="PersonalSettings.Keys"/>).
+/// İsteğe bağlı Alachemin hesabı: giriş/kayıt ve KİŞİSELLEŞTİRME eşitlemesi (<see cref="PersonalSettings.Keys"/>, oyun sözlükleri ve eklenen kütüphaneler).
 /// Oturum anahtarı DPAPI sır deposunda; hesap özeti (ad, son eşitleme) veri klasöründe account.json'da (sır içermez).
 /// Ayar kaydedildikten 3 sn sonra kişiselleştirme değiştiyse hesaba gönderilir. Girişte hesap ile bilgisayar farklıysa
 /// kullanıcıya sorulur (hesaptan al / hesaba gönder); hesap boşsa bilgisayardaki gönderilir.
@@ -164,7 +164,7 @@ public sealed class AccountService : IDisposable
         RequireLogin();
         var acc = await _client.GetSettingsAsync();
         if (acc.Data is null) throw new InvalidOperationException("Hesapta kayıtlı kişiselleştirme yok.");
-        ApplyFromAccount(acc);
+        await ApplyFromAccountAsync(acc, removeMissing: false);   // buradaki sözlükler silinmez, hesaba eklenir
         return Status();
     }
 
@@ -195,6 +195,10 @@ public sealed class AccountService : IDisposable
         Log.Info("Hesap: parola değişti");
         return Status();
     }
+    public async Task<object> LibrariesAsync() { RequireLogin(); return await _client.LibrariesAsync(); }
+    public async Task<string> LibraryAsync(string id) { RequireLogin(); return (await _client.LibraryAsync(id)).ToJsonString(); }
+    public async Task<object> PutLibraryAsync(JsonNode library) { RequireLogin(); await _client.PutLibraryAsync(library); return await _client.LibrariesAsync(); }
+    public async Task<object> DeleteLibraryAsync(string id) { RequireLogin(); await _client.DeleteLibraryAsync(id); return await _client.LibrariesAsync(); }
     public async Task<object> SessionsAsync() { RequireLogin(); return await _client.SessionsAsync(); }
     public async Task<object> CloseSessionAsync(string id) { RequireLogin(); await _client.CloseSessionAsync(id); return await _client.SessionsAsync(); }
     public async Task<object> TwoStepAsync(string action, string password, string code) { RequireLogin(); return await _client.TwoStepAsync(action, password, code); }
@@ -231,12 +235,12 @@ public sealed class AccountService : IDisposable
     private async Task ReconcileAsync(bool firstLogin)
     {
         var acc = await _client.GetSettingsAsync();
-        var local = PersonalSettings.Extract(_app.Settings);
+        var local = Local();
         var localHash = Hash(local);
         switch (PersonalSettings.Next(acc.Data, local, acc.Hash != _state.ServerHash, localHash != _state.LocalHash, firstLogin))
         {
             case SyncStep.Same: Synced(acc.Hash, localHash); return;
-            case SyncStep.Pull: ApplyFromAccount(acc); return;   // başka bilgisayarda değişmiş
+            case SyncStep.Pull: await ApplyFromAccountAsync(acc, removeMissing: true); return;   // başka bilgisayarda değişmiş
             case SyncStep.Push: await PushToAccountAsync(); return;
         }
         // İkisi de farklı (ya da yeni giriş): kullanıcı seçsin.
@@ -245,17 +249,37 @@ public sealed class AccountService : IDisposable
         Raise();
     }
 
-    private void ApplyFromAccount(AccountSettings acc)
+    /// <summary>Hesaba giden her şey: ayarların kişisel kısmı, oyun sözlükleri, eklenen kütüphaneler.</summary>
+    private JsonObject Local()
     {
+        var o = PersonalSettings.Extract(_app.Settings);
+        o[PersonalFiles.Glossaries] = PersonalFiles.Read(Alachemin.Windows.AppPaths.Glossaries);
+        o[PersonalFiles.Libraries] = PersonalFiles.Read(Alachemin.Windows.AppPaths.Libraries);
+        return o;
+    }
+
+    private async Task ApplyFromAccountAsync(AccountSettings acc, bool removeMissing)
+    {
+        var extra = false;
         System.Windows.Application.Current.Dispatcher.Invoke(() =>
         {
             _applying = true;
-            try { _app.ReplaceSettings(PersonalSettings.Apply(_app.Settings, acc.Data!)); }
+            try
+            {
+                extra = PersonalFiles.Write(Alachemin.Windows.AppPaths.Glossaries, acc.Data![PersonalFiles.Glossaries] as JsonObject, removeMissing)
+                    | PersonalFiles.Write(Alachemin.Windows.AppPaths.Libraries, acc.Data[PersonalFiles.Libraries] as JsonObject, removeMissing);
+                _app.LibrariesChanged();
+                _app.ReplaceSettings(PersonalSettings.Apply(_app.Settings, acc.Data));
+            }
             finally { _applying = false; }
         });
         Log.Info($"Hesap: kişiselleştirme hesaptan alındı ({acc.Device})");
-        Synced(acc.Hash, Hash(PersonalSettings.Extract(_app.Settings)));
+        Synced(acc.Hash, Hash(Local()));
+        if (extra) await PushToAccountAsync();
     }
+
+    /// <summary>Sözlük ya da kütüphane dosyası değişti.</summary>
+    public void FilesChanged() => OnSettingsSaved(_app.Settings);
 
     private void OnSettingsSaved(AppSettings _)
     {
@@ -266,7 +290,7 @@ public sealed class AccountService : IDisposable
     private async Task PushIfChangedAsync()
     {
         if (!LoggedIn || _choicePending) return;
-        if (Hash(PersonalSettings.Extract(_app.Settings)) == _state.LocalHash) return;
+        if (Hash(Local()) == _state.LocalHash) return;
         // Göndermeden önce hesaba bakılır: bu uygulama açıkken başka bilgisayarda yapılan değişiklik ezilmesin.
         try { await ReconcileAsync(firstLogin: false); }
         catch (AccountException e) when (e.SessionEnded) { EndSession("Oturumun süresi doldu; yeniden giriş yap."); }
@@ -279,7 +303,7 @@ public sealed class AccountService : IDisposable
         await _lock.WaitAsync();
         try
         {
-            var local = PersonalSettings.Extract(_app.Settings);
+            var local = Local();
             var localHash = Hash(local);
             _syncing = true; Raise();
             try

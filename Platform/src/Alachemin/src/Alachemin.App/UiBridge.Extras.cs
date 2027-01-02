@@ -267,6 +267,14 @@ public sealed partial class UiBridge
         return new { added = new { lib.Id, lib.Name, lib.Game, terms = lib.Terms.Count }, library = LibraryList() };
     }
 
+    private async Task<object> LibraryFromServerAsync(string id) => AddLibrary(await _services.Account.LibraryAsync(id), "Sunucu");
+
+    private static JsonNode LibraryJson(string id)
+    {
+        var g = Alachemin.Core.Packs.BuiltInGlossaries.Find(id) is { IsUser: true } x ? x : throw new ArgumentException("Yalnız eklediğin kütüphane sunucuya konur.");
+        return JsonSerializer.SerializeToNode(new { g.Id, g.Name, g.Game, g.Aliases, g.Version, g.Description, g.Terms }, AppSettings.JsonOptions)!;
+    }
+
     private object LibraryRemove(JsonNode? payload)
     {
         var id = payload?["id"]?.GetValue<string>() ?? "";
@@ -360,94 +368,6 @@ public sealed partial class UiBridge
     {
         await _services.Updates.ApplyAsync();
         return null;
-    }
-
-    private Alachemin.Core.Settings.BackupContents? _pendingBackup;
-
-    /// <summary>Tam yedek: ayarlar + tüm oyun profilleri + sözlükler + eklenen kütüphaneler. Anahtarlar, modeller, geçmiş girmez.</summary>
-    private object? ExportBackup()
-    {
-        var dialog = new Microsoft.Win32.SaveFileDialog
-        {
-            Title = Dil.T("Yedeği kaydet", "Save backup"),
-            FileName = $"Alachemin-yedek-{DateTime.Now:yyyyMMdd}{Alachemin.Core.Settings.Backup.Extension}",
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Filter = Dil.T("Alachemin yedeği", "Alachemin backup") + $" (*{Alachemin.Core.Settings.Backup.Extension})|*{Alachemin.Core.Settings.Backup.Extension}",
-            AddExtension = true,
-        };
-        if (dialog.ShowDialog() != true) return null;
-        var current = _services.Settings.WithProfileSaved(_services.Settings.GameName);
-        var glossaries = ReadFolder(Alachemin.Windows.AppPaths.Glossaries);
-        var libraries = ReadFolder(Alachemin.Windows.AppPaths.Libraries);
-        using (var file = File.Create(dialog.FileName))
-            Alachemin.Core.Settings.Backup.Write(file, AppServices.Version, current, glossaries, libraries);
-        Log.Info($"Yedek kaydedildi: {Path.GetFileName(dialog.FileName)} ({current.Profiles.Count} profil, {glossaries.Count} sözlük, {libraries.Count} kütüphane)");
-        return new { path = dialog.FileName, profiles = current.Profiles.Count, glossaries = glossaries.Count, libraries = libraries.Count };
-    }
-
-    private static Dictionary<string, string> ReadFolder(string folder)
-    {
-        var result = new Dictionary<string, string>();
-        if (!Directory.Exists(folder)) return result;
-        foreach (var f in Directory.EnumerateFiles(folder, "*.json"))
-        {
-            var slug = Path.GetFileNameWithoutExtension(f);
-            if (!Alachemin.Core.Settings.Backup.IsSafeSlug(slug) || new FileInfo(f).Length > 1024 * 1024) continue;
-            result[slug] = File.ReadAllText(f);
-        }
-        return result;
-    }
-
-    /// <summary>Yedek seçtirir ve özetini döner (henüz uygulamaz).</summary>
-    private object? OpenBackup()
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = Dil.T("Yedek seç", "Choose a backup"),
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Filter = Dil.T("Alachemin yedeği", "Alachemin backup") + $" (*{Alachemin.Core.Settings.Backup.Extension})|*{Alachemin.Core.Settings.Backup.Extension}",
-        };
-        if (dialog.ShowDialog() != true) return null;
-        using var file = File.OpenRead(dialog.FileName);
-        if (file.Length > 64L * 1024 * 1024) throw new InvalidOperationException("Yedek çok büyük.");
-        try { _pendingBackup = Alachemin.Core.Settings.Backup.Read(file); }
-        catch (Alachemin.Core.Settings.BackupException e) { throw new InvalidOperationException(e.Message, e); }
-        var b = _pendingBackup;
-        return new
-        {
-            file = Path.GetFileName(dialog.FileName),
-            appVersion = b.AppVersion,
-            created = b.Created,
-            game = b.Settings.GameName,
-            profiles = b.Settings.Profiles.Values.Select(p => p.Name ?? "Genel").ToArray(),
-            glossaries = b.Glossaries.Count,
-            libraries = b.Libraries.Count,
-        };
-    }
-
-    /// <summary>Önizlenen yedeği uygular: ayarlar değişir, aynı adlı sözlük/kütüphane dosyaları üzerine yazılır, diğerleri kalır.</summary>
-    private object ApplyBackup()
-    {
-        var b = _pendingBackup ?? throw new InvalidOperationException("Önce bir yedek seç.");
-        _pendingBackup = null;
-        if (_services.SessionRunning) _services.StopSession();
-        WriteFolder(Alachemin.Windows.AppPaths.Glossaries, b.Glossaries);
-        WriteFolder(Alachemin.Windows.AppPaths.Libraries, b.Libraries);
-        _services.LibrariesChanged();
-        _services.ReplaceSettings(b.Settings);
-        Log.Info($"Yedek geri yüklendi ({b.Settings.Profiles.Count} profil, {b.Glossaries.Count} sözlük, {b.Libraries.Count} kütüphane)");
-        return new { settings = _services.Settings, library = LibraryList() };
-    }
-
-    private static void WriteFolder(string folder, IReadOnlyDictionary<string, string> files)
-    {
-        if (files.Count == 0) return;
-        Directory.CreateDirectory(folder);
-        foreach (var (slug, json) in files)
-        {
-            if (!Alachemin.Core.Settings.Backup.IsSafeSlug(slug)) continue;
-            AtomicFile.Write(Path.Combine(folder, slug + ".json"), json);
-        }
     }
 
     private object ScreensList() => new
