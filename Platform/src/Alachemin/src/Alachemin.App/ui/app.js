@@ -2455,11 +2455,11 @@ $("#acctPassForm").addEventListener("submit", (e) => {
 $("#acctExport").addEventListener("click", (e) => acctBusy(e.currentTarget, async () => { if ((await call("account.export")).path) toast("Verilerin kaydedildi"); }));
 $("#acctCloseForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  if (!sor("Hesabın ve sunucudaki verin silinsin mi? Bu işlem geri alınamaz.")) return;
+  if (!sor("Hesabın kapansın ve sunucudaki verin 30 gün sonra silinsin mi?")) return;
   acctBusy($("#acctCloseBtn"), async () => {
     renderAccount(await call("account.close", { password: $("#acctClosePass").value }));
     $("#acctClosePass").value = "";
-    toast("Hesap silindi");
+    toast("Hesap kapandı, 30 gün sonra silinecek");
   });
 });
 $("#acctServerSave").addEventListener("click", (e) => acctBusy(e.currentTarget, async () => {

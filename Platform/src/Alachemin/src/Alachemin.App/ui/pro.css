@@ -111,6 +111,7 @@ main { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: 
 .sub-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); }
 .voice-cols { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .place-row.three { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+@media (min-width: 1300px) { .place-row.three { grid-template-columns: minmax(212px, 1.3fr) minmax(236px, 1.4fr) minmax(120px, .8fr); } }
 h3 .tag { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 
 /* ===== Ana sayfa ===== */
