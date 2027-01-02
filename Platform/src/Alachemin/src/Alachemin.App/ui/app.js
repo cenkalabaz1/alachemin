@@ -2271,7 +2271,7 @@ on("settings.changed", () => { try { renderView(); renderLook(); } catch { /* sa
 const acctViews = {
   login: ["#acctLoginForm", "#acctLUser", "Hoş geldin", "Hesabınla giriş yap. İstersen hesapsız da kullanabilirsin."],
   register: ["#acctRegisterForm", "#acctRUser", "Hoş geldin", "Hesabınla giriş yap. İstersen hesapsız da kullanabilirsin."],
-  forgot: ["#acctForgotForm", "#acctFUser", "Şifremi unuttum", "Kullanıcı adını yaz. Yöneticin sana 30 dakika geçerli bir kod verecek."],
+  forgot: ["#acctForgotForm", "#acctFUser", "Şifremi unuttum", "Kullanıcı adını ya da e-postanı yaz. Yöneticin sana 30 dakika geçerli bir kod verecek."],
   code: ["#acctCodeForm", "#acctCUser", "Yeni şifre koy", "Yöneticinin verdiği kodu ve yeni şifreni yaz."],
 };
 let acctView = "login";
@@ -2299,7 +2299,7 @@ $("#acctForgotForm").addEventListener("submit", (e) => {
   acctMsg("");
   acctBusy($("#acctForgotBtn"), async () => {
     await call("account.forgot", { username: $("#acctFUser").value.trim() });
-    acctMsg("İsteğin yöneticiye gitti. Sana 8 haneli bir kod verecek.");
+    acctMsg("Bu adla bir hesap varsa isteğin yöneticiye gitti; sana 8 haneli bir kod verecek. Kod gelmezse yazdığın adı denetle.");
   });
 });
 $("#acctCodeForm").addEventListener("submit", (e) => {
