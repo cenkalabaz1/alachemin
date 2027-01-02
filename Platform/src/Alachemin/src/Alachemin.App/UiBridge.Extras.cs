@@ -325,17 +325,9 @@ public sealed partial class UiBridge
             server = "GitHub",
             checkOnStart = _services.Settings.UpdateCheckOnStart,
             devBuild = UpdateService.IsDevBuild,
-            offered = u.Offered is { } o ? new { version = o.Version.ToString(3), notes = string.Join('\n', o.Notes), size = o.Size } : null,
+            offered = u.Offered is { } o ? new { version = o.Version.ToString(3), date = o.Date, notes = o.Notes } : null,
             ready = u.Ready?.Version.ToString(3),
         };
-    }
-
-    private static object? UpdateTransitionNow() => UpdateService.PendingTransition() is { } t ? new { from = t.From, to = t.To, notes = t.Notes } : null;
-
-    private static object UpdateTransitionSeen()
-    {
-        UpdateService.ClearTransition();
-        return new { ok = true };
     }
 
     private object SetUpdateCheck(JsonNode? payload)

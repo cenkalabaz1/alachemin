@@ -1962,54 +1962,38 @@ $("#rpSend").addEventListener("click", async () => {
   } catch (err) { toast(err.message, true); }
 });
 
-// Güncelleme (Hakkında): GitHub yayınından denetle → indir (imza ve özet denetlenir) → kur ve yeniden başlat.
+// Güncelleme: görünüşü guncelleme.js'tedir (dört uygulamada aynı). Burası GitHub yayınından denetler, indirir (imza ve özet denetlenir) ve kurar.
+let upDenetlendi = false, upHata = null, upIs = null; // upIs: {durum:'iniyor|kuruluyor', yuzde}
 function renderUpdate(u) {
   $("#upOnStart").checked = !!u.checkOnStart;
   $("#upCheck").hidden = !u.enabled;
-  $("#upDownload").hidden = !u.offered || !!u.ready;
-  $("#upApply").hidden = !u.ready;
-  // Önizleme: kurulu → yeni ve sürüm notları, İndir/Kur düğmesinden önce.
   const o = u.offered;
-  $("#upPreview").hidden = !o;
-  if (o) {
-    $("#upFrom").textContent = u.version;
-    $("#upTo").textContent = o.version;
-    $("#upSize").textContent = o.size ? `${(o.size / 1048576).toLocaleString(SAYI, { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })} MB` : "";
-    $("#upNotes").textContent = o.notes || "Bu sürüm için not yazılmamış.";
-  }
-  $("#upState").textContent = u.ready ? `Sürüm ${u.ready} indirildi ve doğrulandı. Kurmak için uygulama kapanıp yeniden açılır.` + (u.devBuild ? " (Bu kopya setup'la kurulmamış; güncelleme elle kurulur.)" : "")
-    : o ? `Yeni sürüm hazır: indirip kurabilirsin.`
-    : u.enabled ? `Sürüm ${u.version}. Güncellemeler GitHub'dan gelir` : `Sürüm ${u.version}. Bu kopyada güncelleme kapalı.`;
+  $("#upState").textContent = o ? `Yeni sürüm ${o.version}` : `Sürüm ${u.version}`;
+  Guncelleme.goster({ var: !!o, kurulu: u.version, denetlendi: upDenetlendi, surum: o?.version, tarih: o?.date, notlar: o?.notes, durum: upIs?.durum || (upHata ? "hata" : "hazir"), yuzde: upIs?.yuzde, hata: upHata });
 }
-async function updateCall(name, payload, btn) {
-  if (btn) btn.disabled = true;
-  try { const u = await call(name, payload); renderUpdate(u); return u; } catch (err) { toast(err.message, true); } finally { if (btn) btn.disabled = false; }
+Guncelleme.kur({
+  ad: "Alachemin", durur: "Ayarların ve sözlüklerin durur.", dugme: $("#upChip"), once: $(".home-top"), cevir,
+  baslat: async () => {
+    if (upIs) return;
+    upHata = null; upIs = { durum: "iniyor", yuzde: 0 };
+    try {
+      let u = await call("update.info"); renderUpdate(u);
+      if (!u.ready) u = await call("update.download");
+      upIs = { durum: "kuruluyor" }; renderUpdate(u);
+      await call("update.apply"); // kurulursa setup bu programı kapatır, buradan dönmez
+    } catch (err) { upHata = err.message; } finally { upIs = null; }
+    renderUpdate(await call("update.info"));
+  },
+});
+on("update.progress", (pct) => { if (upIs?.durum === "iniyor") { upIs.yuzde = pct; call("update.info").then(renderUpdate).catch(() => {}); } });
+async function updateCheck() {
+  const u = await call("update.check"); upDenetlendi = true; renderUpdate(u); return u;
 }
-call("update.info").then(renderUpdate).catch(() => {});
-call("update.failure").then((reason) => { if (reason) toast("Güncelleme kurulamadı, eski sürüm açıldı: " + reason, true); }).catch(() => {});
-$("#upOnStart").addEventListener("change", () => updateCall("update.setCheck", { checkOnStart: $("#upOnStart").checked }));
-$("#upCheck").addEventListener("click", async () => { const u = await updateCall("update.check", null, $("#upCheck")); if (u && !u.offered) toast("Güncel sürümü kullanıyorsun."); });
-$("#upDownload").addEventListener("click", async () => {
-  if (!sor("Güncelleme indirilecek; sonra uygulama kapanıp kurulacak ve yeniden açılacak. Devam?")) return;
-  const u = await updateCall("update.download", null, $("#upDownload"));
-  if (u && u.ready) await updateCall("update.apply", null, $("#upApply"));
+$("#upOnStart").addEventListener("change", () => call("update.setCheck", { checkOnStart: $("#upOnStart").checked }).then(renderUpdate).catch((err) => toast(err.message, true)));
+$("#upCheck").addEventListener("click", async () => {
+  $("#upCheck").disabled = true;
+  try { await updateCheck(); Guncelleme.ac(); } catch (err) { toast(err.message, true); } finally { $("#upCheck").disabled = false; }
 });
-$("#upApply").addEventListener("click", async () => {
-  if (!sor("Uygulama kapanacak, güncelleme kurulacak ve yeniden açılacak. Devam?")) return;
-  await updateCall("update.apply", null, $("#upApply"));
-});
-on("update.progress", (pct) => { $("#upState").textContent = `İndiriliyor… %${pct}`; });
-on("update.available", (u) => { toast(`Yeni sürüm var: ${u.version}. Sağ üstteki sürüm düğmesinden kurabilirsin.`); call("update.check").then(renderUpdate).catch(() => {}); });
-
-// Geçiş notu: yeni sürüm ilk açıldığında bir kez "Yenilikler (x → y)"; kapatınca dosya silinir.
-call("update.transition").then((t) => {
-  if (!t) return;
-  $("#wnTitle").textContent = `Yenilikler (${t.from || "?"} → ${t.to})`;
-  $("#wnSub").textContent = `Alachemin ${t.to} sürümüne güncellendi.`;
-  $("#wnNotes").textContent = t.notes || "Bu sürüm için not yazılmamış.";
-  $("#wnDialog").addEventListener("close", () => call("update.transitionSeen").catch(() => {}), { once: true });
-  $("#wnDialog").showModal();
-}).catch(() => {});
 
 // Tam yedek (Kütüphane → Profiller ve yedek).
 $("#bkExport").addEventListener("click", async () => {
@@ -2049,40 +2033,16 @@ addEventListener("resize", fitScale);
 fitScale();
 document.body.dataset.top = "home";
 
-// Ana sayfa sağ üst: güncelleme durumu (açılışta ve 6 saatte bir kendiliğinden denetlenir).
-// Tek satır: sürüm ve sakin bir durum; yeni sürüm varsa vurgulu.
-function setChip(kind, text, sub, title) {
-  const c = $("#upChip");
-  c.className = "bar-link update-chip " + kind;
-  $("#upChipText").textContent = text;
-  $("#upChipSub").textContent = sub; $("#upChipSub").hidden = !sub;
-  c.title = title + " — tıklayınca güncelleme bölümü açılır";
-}
-async function checkUpdateChip() {
+// Açılışta ve 6 saatte bir kendiliğinden denetlenir; ulaşılamazsa düğmede yalnız sürüm yazar (internetsiz kullanım olağandır).
+async function updateAuto() {
   let u;
   try { u = await call("update.info"); } catch { return; }
-  const ver = `Sürüm ${u.version}`;
-  $("#acctVer").textContent = ver;
-  if (!u.enabled) { setChip("off", ver, "", "Bu kopyada güncelleme kapalı"); return; }
-  if (!u.checkOnStart && !u.ready) { setChip("off", ver, "", "Kendiliğinden denetleme kapalı"); return; }
-  setChip("busy", ver, "", "Denetleniyor");
-  try { u = await call("update.check"); }
-  catch (err) { setChip("off", ver, "", "Güncelleme denetlenemedi: " + err.message); return; }   // sunucusuz kullanım olağandır
+  $("#acctVer").textContent = `Sürüm ${u.version}`;
   renderUpdate(u);
-  const at = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-  if (u.ready) setChip("new", "Güncelleme", "hazır", `Sürüm ${u.ready} indi, kurulmaya hazır`);
-  else if (u.offered) setChip("new", "Güncelleme", "", `Yeni sürüm ${u.offered.version}`);
-  else setChip("ok", "Güncel", "", `${ver}, son denetim ${at}`);
+  if (u.enabled && u.checkOnStart && !upIs) await updateCheck().catch(() => {});
 }
-$("#upChip").addEventListener("click", () => {
-  openPage("about");
-  const box = $("#upBox");
-  box.scrollIntoView({ block: "start", behavior: "smooth" });
-  box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
-});
-setTimeout(checkUpdateChip, 1500);
-setInterval(checkUpdateChip, 6 * 60 * 60 * 1000);
-on("update.available", () => checkUpdateChip());
+call("update.failure").catch(() => null).then((neden) => { upHata = neden || null; setTimeout(updateAuto, 1500); });
+setInterval(updateAuto, 6 * 60 * 60 * 1000);
 
 // Görüş gönder (Ayarlar → Uygulama): kısa form → GitHub sayfasında taslak (dosya yazılmaz).
 $("#fbBtn").addEventListener("click", () => { $("#fbDialog").showModal(); $("#fbText").focus(); });

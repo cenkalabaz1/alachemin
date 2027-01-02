@@ -80,7 +80,7 @@ test("Kod arayüz yazısına bakarak karar vermez; kullanıcı verisi translate=
   const js = oku("app.js"), html = oku("index.html");
   assert.doesNotMatch(js, /textContent(?:\.startsWith\(| ?[!=]==? ?)["'`]/);
   assert.doesNotMatch(js, /(?<!=> )confirm\(/);
-  for (const id of ["heroSrc", "gameGuess", "statusGame", "lookPrev", "legalText", "upNotes", "wnNotes", "dubVoices", "packName"])
+  for (const id of ["heroSrc", "gameGuess", "statusGame", "lookPrev", "legalText", "dubVoices", "packName"])
     assert.match(html, new RegExp(`id="${id}"[^>]*translate="no"`), id);
   assert.equal(html.match(/<div class="dil" role="group" aria-label="Dil" translate="no">/g).length, 2);
   assert.ok(html.indexOf("dil.js") < html.indexOf("app.js"));

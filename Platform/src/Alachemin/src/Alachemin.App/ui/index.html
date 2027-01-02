@@ -23,7 +23,7 @@
     <div class="rail-foot">
       <button class="status-pill" id="statusBtn" type="button" title="Çeviriyi başlat / durdur"><span class="dot" id="statusDot"></span><span id="statusText">Kapalı</span><small id="statusGame" translate="no"></small></button>
       <button class="isik" id="srvLight" type="button" data-d="sari" title="Bağlanıyor" aria-haspopup="dialog"><i></i><span role="status">Bağlanıyor</span></button>
-      <button class="bar-link update-chip" id="upChip" type="button" title="Sürüm ve güncelleme — tıklayınca güncelleme bölümü açılır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.6M20 5v6h-6"/></svg><b id="upChipText">Sürüm</b><small id="upChipSub" hidden></small></button>
+      <button class="bar-link update-chip" id="upChip" type="button" title="Güncelleme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.6M20 5v6h-6"/></svg><b>Sürüm</b><small hidden></small></button>
       <button class="bar-link" id="acctChip" type="button" data-go="account" title="Hesap: giriş yapılmadı"><img class="g" src="gorsel/hesap.svg" alt="">Hesap<span class="acct-dot" id="acctDot" hidden></span></button>
       <div class="dil" role="group" aria-label="Dil" translate="no"><button type="button" data-dil="tr" title="Türkçe" aria-label="Türkçe">TR</button><button type="button" data-dil="en" title="English" aria-label="English">EN</button></div>
     </div>
@@ -845,11 +845,7 @@
           <div class="glass" id="upBox">
             <h3><img class="g" src="gorsel/guncel.svg" alt="">Güncelleme</h3>
             <p class="hint" id="upState"></p>
-            <div class="up-preview" id="upPreview" hidden>
-              <div class="up-fromto"><span>Kurulu <b id="upFrom"></b></span><span class="up-arrow" aria-hidden="true">→</span><span>Yeni <b id="upTo"></b></span><small id="upSize"></small></div>
-              <div class="up-notes" id="upNotes" lang="tr" translate="no"></div>
-            </div>
-            <div class="toolbar"><button class="secondary" id="upCheck">Güncellemeleri denetle</button><button class="primary" id="upDownload" hidden>İndir ve kur</button><button class="primary" id="upApply" hidden>Kur ve yeniden başlat</button></div>
+            <div class="toolbar"><button class="secondary" id="upCheck">Güncellemeleri denetle</button></div>
             <label class="check"><input type="checkbox" id="upOnStart"><span>Açılışta denetle (yalnız haber verir, kendiliğinden kurmaz)</span></label>
           </div>
         </div>
@@ -893,15 +889,6 @@
     </form>
   </dialog>
 
-  <dialog id="wnDialog" class="fb-dialog" aria-labelledby="wnTitle">
-    <form method="dialog">
-      <header><h2 id="wnTitle">Yenilikler</h2><button class="quiet small" value="cancel" aria-label="Kapat">✕</button></header>
-      <p class="muted" id="wnSub"></p>
-      <div class="up-notes" id="wnNotes" lang="tr" translate="no"></div>
-      <footer><span></span><button class="primary" value="default">Tamam</button></footer>
-    </form>
-  </dialog>
-
   <dialog id="delDialog" class="fb-dialog" aria-labelledby="delTitle">
     <form method="dialog">
       <header><h2 id="delTitle">Çeviri modeli silinsin mi?</h2><button class="quiet small" value="cancel" aria-label="Kapat">✕</button></header>
@@ -915,6 +902,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="alachem-yasal.js"></script>
   <script src="dil.js"></script>
+  <script src="guncelleme.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

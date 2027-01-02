@@ -163,21 +163,6 @@ public sealed class UpdateTests : IDisposable
     public void Version_format_is_strict(string? text, bool ok) => Assert.Equal(ok, UpdatePackage.ParseVersion(text) is not null);
 
     [Fact]
-    public void Transition_note_round_trips_and_shows_only_on_target_version()
-    {
-        var t = UpdateTransition.Parse(new UpdateTransition("0.1.0", "0.2.0", "Yeni okuma").ToJson());
-        Assert.NotNull(t);
-        Assert.Equal("0.1.0", t.From);
-        Assert.Equal("Yeni okuma", t.Notes);
-        Assert.True(t.ShouldShow("0.2.0"));
-        Assert.False(t.ShouldShow("0.1.0"));
-        Assert.False(t.ShouldShow("0.3.0"));
-        Assert.Null(UpdateTransition.Parse("bozuk"));
-        Assert.Null(UpdateTransition.Parse("""{"from":"0.1.0","to":"yeni"}"""));
-        Assert.Null(UpdateTransition.Parse(""));
-    }
-
-    [Fact]
     public void Close_event_depends_on_the_program_folder()
     {
         Assert.Equal(InstallSignals.CloseEvent(@"C:\A\Alachemin"), InstallSignals.CloseEvent(@"c:\a\alachemin\"));

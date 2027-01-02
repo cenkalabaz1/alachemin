@@ -55,12 +55,11 @@ small { font-size: 13px; }
 /* güncelleme yeri: dört uygulamada aynı (simge, kalın sürüm, durum) */
 .update-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 8px; border: 1px solid var(--hair); border-radius: 999px; }
 .update-chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.update-chip.busy svg { animation: upTurn 1s linear infinite; } @keyframes upTurn { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .update-chip.busy svg { animation: none; } }
-.update-chip b { color: var(--text); font-weight: 650; } .update-chip.new b { color: inherit; }
+.update-chip.suruyor svg { animation: upTurn 1s linear infinite; } @keyframes upTurn { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .update-chip.suruyor svg { animation: none; } }
+.update-chip b { color: var(--text); font-weight: 650; } .update-chip.yeni b { color: inherit; }
 .update-chip small { font-size: inherit; }
 
-.update-chip.warn small { color: var(--warn); }
-.update-chip.new { color: var(--accent); font-weight: 650; background: var(--sel); }
+.update-chip.yeni { color: var(--accent); font-weight: 650; background: var(--sel); }
 .acct-dot { top: 3px; right: 1px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
 .dot.live { background: var(--ok); }
@@ -185,19 +184,6 @@ body[data-top=settings] main { grid-template-columns: 208px minmax(0, 1fr); }
 .save-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0 0; margin-top: auto; border-top: 1px solid var(--hair); font-size: 13px; }
 /* Satırlar kutunun kenarını doldurur: odak çizgisi içeride kalsın */
 .rows > button:focus-visible { outline-offset: -3px !important; border-radius: var(--radius); }
-
-/* Güncelleme bölümü: önizleme (kurulu → yeni, notlar) ve depo ayarı */
-.up-preview { margin: 10px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--sel-edge); background: var(--sel); }
-.up-fromto { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 14px; }
-.up-fromto b { font-weight: 650; }
-.up-fromto span:nth-child(3) b { color: var(--accent); }
-.up-fromto .up-arrow { color: var(--muted); }
-.up-fromto small { color: var(--muted); margin-left: auto; }
-.up-notes { margin-top: 8px; max-height: 220px; overflow: auto; white-space: pre-wrap; font-size: 13px; line-height: 1.5; color: var(--text); }
-
-#upBox.flash { animation: upflash 1.4s ease-out; }
-@keyframes upflash { 0% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 2px transparent; } }
-#wnDialog .up-notes { max-height: 320px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--hair); }
 
 /* Görüş penceresi */
 .fb-dialog { width: min(520px, calc(100vw - 32px)); padding: 0; border-radius: 18px; border: 1px solid var(--hair-hi); color: var(--text);
