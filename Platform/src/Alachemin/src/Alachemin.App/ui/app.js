@@ -2245,7 +2245,7 @@ const durumPen = { d: null, veri: null,
   } };
 $("#srvLight").addEventListener("click", (e) => durumPen.ac(e.currentTarget, () => {
   const a = account || {};
-  return { satir: [["Sunucu", a.online == null ? "Bağlanıyor" : a.online ? "Bağlı" : "Ulaşılamıyor"], ["Hesap", a.loggedIn ? veri(a.user.name || a.user.username) : "Giriş yapılmadı"],
+  return { satir: [["Sunucu", a.online == null ? "Bağlanıyor" : a.online ? "Ulaşılıyor" : "Ulaşılamıyor"], ["Hesap", a.loggedIn ? veri(a.user.name || a.user.username) : "Giriş yapılmadı"],
       ["Son eşitleme", a.syncing ? "Eşitleniyor…" : fmtWhen(a.lastSync) || "Henüz yok"], ["Bu bilgisayar", veri(a.device || "")]],
     not: a.online === false ? ["Sunucu yanıt vermiyor. Açık ve internete bağlı olduğunu denetle.", "Sunucu yalnız hesap içindir; çeviri sunucusuz da çalışır."] : [],
     dugme: [["Hesap", (d) => { d.close(); openPage("account"); }], ["Yeniden dene", acctPing, true]] };
@@ -2291,10 +2291,10 @@ function renderAccount(a) {
   list($("#acctSynced"), a.synced);
   list($("#acctNotSynced"), a.notSynced);
   const light = $("#acctLight");
-  light.textContent = a.online == null ? "" : a.online ? "● bağlı" : "● yok, uygulama çalışır";
+  light.textContent = a.online == null ? "" : a.online ? "● sunucu açık" : "● yok, uygulama çalışır";
   light.className = "acct-light " + (a.online ? "on" : "off");
-  const isik = $("#srvLight"), isikYazi = a.online == null ? "Bağlanıyor" : a.online ? "Sunucu bağlı" : "Sunucuya ulaşılamıyor, uygulama çalışır";
-  isik.dataset.d = a.online == null ? "sari" : a.online ? "yesil" : "kirmizi";
+  const isik = $("#srvLight"), isikYazi = a.online == null ? "Bağlanıyor" : a.online ? (inn ? "Hesap bağlı" : "Giriş yapılmadı") : "Sunucuya ulaşılamıyor, uygulama çalışır";
+  isik.dataset.d = a.online == null ? "sari" : !a.online ? "kirmizi" : inn ? "yesil" : "bos";
   isik.title = isikYazi;
   if (isik.dataset.yazi !== isikYazi) isik.dataset.yazi = isik.lastChild.textContent = isikYazi; // aynı yazı yeniden okunmasın
   durumPen.ciz();

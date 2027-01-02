@@ -265,6 +265,7 @@ html[data-theme=light] .primary.danger, html[data-theme=light] button.danger { c
 button.isik { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
 .isik i { width: 11px; height: 11px; border-radius: 50%; background: var(--ok); }
 .isik[data-d=sari] i { width: 14px; height: 12px; border-radius: 0; background: var(--warn); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.isik[data-d=bos] i { background: none; border: 2px solid currentColor; }
 .isik[data-d=kirmizi] i { border-radius: 2px; background: var(--danger, #ff8589); }
 .isik span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 dialog.durum-pen { position: fixed; inset: var(--y) auto auto var(--x); width: 344px; max-width: none; max-height: calc(100dvh - var(--y) - 12px); margin: 0; padding: 0 18px 18px; overflow: auto; border: 1px solid var(--hair-hi); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 18px 50px rgba(0, 0, 0, .35); font-size: 14px; }

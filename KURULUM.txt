@@ -1,6 +1,6 @@
-Alachemin 1.0.7
+Alachemin 1.0.8
 
-1. Alachemin-Kur-1.0.7.exe dosyasını çalıştır. Program Files'a kurulur; Windows bir kez yönetici izni ister.
+1. Alachemin-Kur-1.0.8.exe dosyasını çalıştır. Program Files'a kurulur; Windows bir kez yönetici izni ister.
 2. Masaüstündeki Alachemin'i aç.
 
 Gerekenler:
