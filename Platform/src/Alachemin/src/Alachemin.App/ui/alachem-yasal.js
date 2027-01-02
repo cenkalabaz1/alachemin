@@ -75,10 +75,10 @@
         '<b>Günlük dosyası:</b> uygulama olayları (anahtarlar maskelenir).',
       ],
       yerel: 'Ekran görüntüleri dosyaya kaydedilmez, yalnız bellekte işlenir. Metin tanıma ve sesli okuma Windows\'un kendi bileşenleriyle bilgisayarınızda yapılır. Telemetri yoktur.',
-      ekNot: 'Hesap isteğe bağlıdır; Uygulama hesapsız da tam çalışır. Giriş yaparsanız yalnız kişiselleştirmeniz (tema, dil, altyazı görünümü ve süresi, katman yeri, okuma alanları, kaynak pencere adı ve işlem adı, oyun adı ve profilleri, kısayollar, sesli okuma tercihleri) hesabınıza kaydedilir ve ayarı değiştirdiğinizde güncellenir. Çeviri motoru ve model ayarları, API anahtarları, sözlükler, kütüphane, çeviri geçmişi ve modeller hesaba kaydedilmez. Hesaptaki kişiselleştirmeyi Ayarlar → Hesap bölümünden silebilirsiniz. Ayrıca kişiselleştirme ayarlarınız ALACHEM sunucusundaki Alachemin veritabanına kopyalanabilir; geçmiş, sözlük, API anahtarları ve modeller kopyalanmaz.',
+      ekNot: 'Hesap isteğe bağlıdır; Uygulama hesapsız da tam çalışır. Giriş yaptıysanız hesaptaki ayar başka bilgisayarda değişince kendiliğinden alınır; iki tarafta da değiştiyse size sorulur. Giriş yaparsanız yalnız kişiselleştirmeniz (tema, dil, altyazı görünümü ve süresi, katman yeri, okuma alanları, kaynak pencere adı ve işlem adı, oyun adı ve profilleri, kısayollar, sesli okuma tercihleri) hesabınıza kaydedilir ve ayarı değiştirdiğinizde güncellenir. Çeviri motoru ve model ayarları, API anahtarları, sözlükler, kütüphane, çeviri geçmişi ve modeller hesaba kaydedilmez. Hesaptaki kişiselleştirmeyi Ayarlar → Hesap bölümünden silebilirsiniz. Ayrıca kişiselleştirme ayarlarınız ALACHEM sunucusundaki Alachemin veritabanına kopyalanabilir; geçmiş, sözlük, API anahtarları ve modeller kopyalanmaz.',
       amaclar: ['altyazıların tanınması, çevrilmesi ve gösterilmesi', 'ayarlarınızın ve çeviri geçmişinizin saklanması', 'giriş yaptıysanız kişiselleştirmenizin hesabınıza kaydedilmesi ve başka bilgisayarda geri getirilmesi'],
       envanter: [
-        ['Ayarlar ve oyun profilleri', 'Bilgisayarınız, %LOCALAPPDATA%\\Alachemin', 'Siz değiştirene veya uygulamayı kaldırana kadar.'],
+        ['Ayarlar ve oyun profilleri', 'Bilgisayarınız, %LOCALAPPDATA%\\Alachemin', 'Siz silene veya uygulamayı kaldırırken silmeyi seçene kadar.'],
         ['Altyazı geçmişi', 'Aynı', 'Son 200 satır; uygulamadan temizlenebilir.'],
         ['Çeviri önbelleği', 'Aynı', 'Motor başına en çok 20.000 satır; en eskiler silinir.'],
         ['API anahtarları', 'Aynı (DPAPI ile şifreli)', 'Siz silene kadar.'],

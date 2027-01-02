@@ -39,7 +39,7 @@ static class Program
             if (arg.Contains("--kaldir"))
             {
                 if (sessiz) { k.Kaldir(arg.Contains("--veriyi-sil"), arg.Contains("--modelleri-sil")); Console.WriteLine("Alachemin kaldırıldı."); return 0; }
-                Kutu veri = Kutu.Veri(yer.Veri, "ayarların, sözlüklerin, çeviri geçmişin ve kayıtlı anahtarların"), motor = yer.VeriSilinir ? Kutu.Model(yer.Motor, yer.Inen) : Kutu.Model(yer.Motor);
+                Kutu veri = Kutu.Veri("ayarların, sözlüklerin, çeviri geçmişin ve kayıtlı anahtarların", "Giriş yaptıysan görünüm ayarların hesabından geri gelir; kalanı yalnız bu bilgisayardadır.", yer.Veri), motor = yer.VeriSilinir ? Kutu.Model(yer.Motor, yer.Inen) : Kutu.Model(yer.Motor);
                 using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("simge.ico")!; using var simge = new System.Drawing.Icon(s);
                 using var p = new KaldirPenceresi("Alachemin", simge, yer.VeriSilinir ? [veri, motor] : [motor], () => { k.Kaldir(veri.Secili, motor.Secili); return yer.VeriSilinir ? "" : "Verilerin başka bir klasöre alınmış; oraya dokunulmadı."; });
                 Application.Run(p); return p.Bitti ? 0 : 1;
